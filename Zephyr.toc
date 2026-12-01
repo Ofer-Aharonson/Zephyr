@@ -32,3 +32,5 @@ Settings\PageLists.lua
 Settings\PageRestock.lua
 Settings\PageProfiles.lua
 Settings\PageAbout.lua
+QuickPanel.lua
+Compartment.lua
