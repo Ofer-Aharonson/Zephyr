@@ -1,6 +1,9 @@
 local _, ns = ...
 
 function ns:Say(kind, message)
+	if ns.History then
+		ns.History:Action(kind, tostring(message))
+	end
 	local mode = "chat"
 	if ns.db and type(ns.db.output) == "table" and ns.db.output[kind] then
 		mode = ns.db.output[kind]

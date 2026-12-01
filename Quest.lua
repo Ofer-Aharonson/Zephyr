@@ -119,6 +119,53 @@ end
 
 local goldStop = false
 
+-- A run of turn-ins ends when no new one arrives for a few seconds.
+local RUN_QUIET = 3
+local run = { count = 0, xp = 0, copper = 0, generation = 0 }
+local lastTitle
+
+local function FlushRun()
+	if run.count >= 2 then
+		local text = "Turned in " .. run.count .. " quests"
+		local parts = {}
+		if run.xp > 0 then
+			parts[#parts + 1] = run.xp .. " XP"
+		end
+		if run.copper > 0 and ns.CoinText then
+			parts[#parts + 1] = ns:CoinText(run.copper)
+		end
+		if #parts > 0 then
+			text = text .. ": " .. table.concat(parts, ", ")
+		end
+		ns:Say("info", text .. ".")
+	end
+	run.count = 0
+	run.xp = 0
+	run.copper = 0
+end
+
+local function OnTurnedIn(xp, copper)
+	xp = tonumber(xp) or 0
+	copper = tonumber(copper) or 0
+	run.count = run.count + 1
+	run.xp = run.xp + xp
+	run.copper = run.copper + copper
+	if ns.History then
+		ns.History:QuestTurnedIn(xp, copper)
+		ns.History:Action("info", "Turned in " .. (lastTitle or "a quest"))
+	end
+	lastTitle = nil
+	run.generation = run.generation + 1
+	local generation = run.generation
+	if C_Timer and C_Timer.After then
+		C_Timer.After(RUN_QUIET, function()
+			if generation == run.generation then
+				FlushRun()
+			end
+		end)
+	end
+end
+
 local function QuestWantsGold()
 	return GetQuestMoneyToGet and (GetQuestMoneyToGet() or 0) > 0
 end
@@ -163,6 +210,9 @@ local function SelectSingleGossip()
 	if option.gossipOptionID then
 		if C_GossipInfo.SelectOption then
 			ns:Debug("gossip select service " .. option.gossipOptionID)
+			if ns.History and option.name then
+				ns.History:Action("info", "Picked " .. tostring(option.name))
+			end
 			C_GossipInfo.SelectOption(option.gossipOptionID)
 		end
 	elseif GossipFrame and GossipFrame.SelectGossipOption then
@@ -242,6 +292,7 @@ local function OnComplete()
 		return
 	end
 	ns:Debug("turn in quest choices=" .. choices)
+	lastTitle = GetTitleText and GetTitleText() or nil
 	if choices == 1 then
 		GetQuestReward(1)
 	else
@@ -259,7 +310,14 @@ function Quest:Start()
 	frame:RegisterEvent("QUEST_COMPLETE")
 	frame:RegisterEvent("GOSSIP_CLOSED")
 	frame:RegisterEvent("QUEST_FINISHED")
-	frame:SetScript("OnEvent", function(_, event)
+	-- Not every client has this event; registering an unknown one errors.
+	pcall(frame.RegisterEvent, frame, "QUEST_TURNED_IN")
+	frame:SetScript("OnEvent", function(_, event, ...)
+		if event == "QUEST_TURNED_IN" then
+			local _, xp, copper = ...
+			OnTurnedIn(xp, copper)
+			return
+		end
 		if event == "GOSSIP_CLOSED" then
 			goldStop = false
 			return

@@ -24,6 +24,13 @@ globals = {
 -- UIErrorsFrame, AddonCompartmentFrame, UISpecialFrames, GetLocale,
 -- geterrorhandler, and time are reserved for modules landing beside this tree.
 read_globals = {
+	"date",
+	"GetTime",
+	"GetTitleText",
+	"LOOT_ITEM_SELF",
+	"LOOT_ITEM_SELF_MULTIPLE",
+	"UnitExists",
+	"UnitIsDead",
 	"ChatFontNormal",
 	"GameFontHighlight",
 	"GetAddOnMemoryUsage",
@@ -154,7 +161,6 @@ read_globals = {
 	"time",
 	"UIErrorsFrame",
 	"UIParent",
-	"UISpecialFrames",
 	"UnitName",
 	"UNKNOWNOBJECT",
 	"wipe",

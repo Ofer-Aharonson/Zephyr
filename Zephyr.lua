@@ -15,6 +15,7 @@ local defaults = {
 		repair = true,
 		repairBelow = 100,
 		bagMarks = true,
+		tooltip = true,
 		keepMarks = false,
 		markCorner = "TOPLEFT",
 		markSize = 16,
@@ -460,7 +461,8 @@ local function PrintHelp()
 	ns:Print("/zephyr keep|unkeep|sellitem|unsell [link|id]")
 	ns:Print("/zephyr output <sell|repair|restock|mail|info> <chat|float|off>")
 	ns:Print("/zephyr selllimit <gold>")
-	ns:Print("/zephyr last|status|preview|keepmarks")
+	ns:Print("/zephyr last|status|preview|keepmarks|tooltip")
+	ns:Print("/zephyr session|log|lootlog")
 end
 
 local function PrintList(title, tbl)
@@ -647,6 +649,28 @@ SlashCmdList.ZEPHYR = function(msg)
 		return
 	end
 
+	if (cmd == "session" or cmd == "log" or cmd == "lootlog") and ns.History then
+		local lines
+		if cmd == "session" then
+			lines = ns.History:SessionLines()
+		elseif cmd == "log" then
+			lines = ns.History:ActionLines()
+		else
+			lines = ns.History:LootLines()
+		end
+		for i = 1, #lines do
+			ns:Print(lines[i])
+		end
+		return
+	end
+
+	if cmd == "tooltip" then
+		ns.db.vendor.tooltip = not ns.db.vendor.tooltip
+		ns:OnOptionsChanged()
+		ns:Print("tooltip " .. (ns.db.vendor.tooltip and "on" or "off"))
+		return
+	end
+
 	if cmd == "preview" then
 		if not ns.Vendor or not ns.Vendor.PreviewLines then
 			ns:Print("Nothing to sell.")
@@ -733,5 +757,7 @@ loader:SetScript("OnEvent", function(_, event, name)
 		SafeStart(ns.Stand)
 		SafeStart(ns.Delete)
 		SafeStart(ns.Trainer)
+		SafeStart(ns.History)
+		SafeStart(ns.Tooltip)
 	end
 end)

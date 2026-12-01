@@ -25,6 +25,11 @@
 - A Preview button at the merchant shows what would be sold. A sell limit skips always-sell items worth more than the gold amount you set (`/zephyr selllimit`).
 - Loot windows get a 2.5 second safety timer so loot is never left hidden. Missing Blizzard frames no longer cause errors.
 - Flight master wording corrected: a flight master stays up and Zephyr never picks a destination.
+- Bag tooltips say what Zephyr will do with an item: "Zephyr sells this for 12s", or that it keeps it. Turn it off on the Vendors page or with `/zephyr tooltip`.
+- `/zephyr session` (and This session on the About page) totals what you sold, repaired, restocked, took from mail, turned in and looted since you logged in.
+- `/zephyr log` (What Zephyr did) lists the last 30 things Zephyr did, with the time.
+- `/zephyr lootlog` (Loot log) lists the last 50 items you looted and where they came from.
+- After two or more quest turn-ins in a row, one line sums up the XP and gold.
 
 # 1.1.1 - Release
 

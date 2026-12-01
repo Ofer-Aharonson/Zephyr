@@ -53,6 +53,9 @@ function ns.Stats:Record(kind, data)
 	end
 	data.time = time()
 	self.last[kind] = data
+	if ns.History then
+		ns.History:Totals(kind, data)
+	end
 end
 
 function ns.Stats:Summary(kind)

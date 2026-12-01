@@ -33,7 +33,7 @@ There are six pages: General, Vendors, Lists, Restock, Profiles and About. Every
 /zephyr settings
 /zephyr loot|sell|repair|mail|quest|gossip|cinematic|stand|delete
 /zephyr debug|marks|keepmarks|lists
-/zephyr status|last|preview
+/zephyr status|last|preview|session|log|lootlog|tooltip
 /zephyr output <sell|repair|restock|mail|info> <chat|float|off>
 /zephyr selllimit <gold>
 /zephyr keep [link|id]
