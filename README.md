@@ -23,7 +23,7 @@ Tested on the live World of Warcraft: Forever client (`Interface 16001`).
 
 Open **Options → AddOns → Zephyr**, or type `/zephyr settings`.
 
-The options screen is the door. The page inside is a ledger on quest parchment. Each option has a short summary next to the checkbox. Keep and sell lists are item links on that page: drop an item to add it, right-click a link to remove it.
+There are six pages: General, Vendors, Lists, Restock, Profiles and About. Every option has a one-line summary, and hovering it tells you what it never does. On the Lists page, click a bag icon to keep it (left) or sell it (right), or drop an item on the page.
 
 ## Commands
 

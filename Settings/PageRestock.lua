@@ -1,6 +1,6 @@
 local _, ns = ...
 
-local TIP_R, TIP_G, TIP_B = 0.40, 0.26, 0.13
+local TIP_R, TIP_G, TIP_B = 0.72, 0.72, 0.72
 local ICON, GAP, PER_ROW = 36, 6, 8
 
 local function ClampCount(number)
