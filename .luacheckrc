@@ -2,6 +2,8 @@ std = "lua51"
 max_line_length = false
 ignore = {
 	"212", -- unused argument
+	"211/_", -- unused throwaway variable
+	"231/_",
 }
 
 -- Names this addon assigns. MerchantFrame and ClassTrainerFrame are included
@@ -12,6 +14,7 @@ globals = {
 	"ZephyrDB",
 	"ZephyrProfilesDB",
 	"ZephyrTextPopup",
+	"UISpecialFrames",
 	"StaticPopupDialogs",
 	"MerchantFrame",
 	"ClassTrainerFrame",
@@ -21,6 +24,12 @@ globals = {
 -- UIErrorsFrame, AddonCompartmentFrame, UISpecialFrames, GetLocale,
 -- geterrorhandler, and time are reserved for modules landing beside this tree.
 read_globals = {
+	"ChatFontNormal",
+	"GameFontHighlight",
+	"GetAddOnMemoryUsage",
+	"GetAddOnMetadata",
+	"GetMouseButtonClicked",
+	"UpdateAddOnMemoryUsage",
 	"AddonCompartmentFrame",
 	"ATTACHMENTS_MAX_RECEIVE",
 	"bit",

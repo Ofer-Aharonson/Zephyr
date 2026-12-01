@@ -1,8 +1,8 @@
 local addonName, ns = ...
 
-local version = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version")
-if not version or version == "" or version:find("^@") then version = "dev" end
-ns.VERSION = version
+local tocVersion = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version")
+if not tocVersion or tocVersion == "" or tocVersion:find("^@") then tocVersion = "dev" end
+ns.VERSION = tocVersion
 ns.DB_VERSION = 4
 
 local defaults = {
@@ -272,8 +272,8 @@ local function BindProfile()
 		ns.db.vendor.restock.list = {}
 	end
 	if type(ns.db.vendor.restock.items) == "table" then
-		for key, count in pairs(ns.db.vendor.restock.items) do
-			ns:SetRestock(key, count)
+		for itemKey, count in pairs(ns.db.vendor.restock.items) do
+			ns:SetRestock(itemKey, count)
 		end
 		ns.db.vendor.restock.items = nil
 	end

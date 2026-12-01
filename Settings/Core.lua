@@ -52,14 +52,14 @@ function SettingsUI:Start()
 		canvas:Hide()
 		page.canvas = canvas
 		page.built = false
-		canvas:SetScript("OnShow", function(self)
-			FitWidth(self)
+		canvas:SetScript("OnShow", function(shown)
+			FitWidth(shown)
 			if not page.built then
-				page.build(self)
+				page.build(shown)
 				page.built = true
 			end
 			if page.refresh then
-				page.refresh(self)
+				page.refresh(shown)
 			end
 		end)
 		if page.root and not rootCanvas then
