@@ -1,4 +1,4 @@
-# Zephyr Changelog - 1.2.0 - Release
+# Zephyr Changelog - 1.3.0 - Release
 
 The big one. A new settings window, a lot of new extras, and every extra can be switched off.
 
