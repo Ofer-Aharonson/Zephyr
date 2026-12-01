@@ -81,33 +81,6 @@ local function Build(canvas)
 		ns.UI.TextPopup("Debug info", text, { editable = false })
 	end)
 	canvas.debugButton = debugButton
-
-	local function HistoryButton(text, popupTitle, linesOf, anchor)
-		local button = ns.UI.Button(inner, text, 160)
-		button:SetPoint("LEFT", anchor, "RIGHT", 8, 0)
-		button:SetScript("OnClick", function()
-			if not ns.History then
-				ns:Print("History is not available.")
-				return
-			end
-			ns.UI.TextPopup(popupTitle, table.concat(linesOf(ns.History), "\n"), { editable = false })
-		end)
-		return button
-	end
-	local sessionButton = HistoryButton("This session", "This session", function(h)
-		return h:SessionLines()
-	end, debugButton)
-	local logButton = ns.UI.Button(inner, "What Zephyr did", 160)
-	logButton:SetPoint("TOPLEFT", debugButton, "BOTTOMLEFT", 0, -6)
-	logButton:SetScript("OnClick", function()
-		if ns.History then
-			ns.UI.TextPopup("What Zephyr did", table.concat(ns.History:ActionLines(), "\n"), { editable = false })
-		end
-	end)
-	HistoryButton("Loot log", "Loot log", function(h)
-		return h:LootLines()
-	end, logButton)
-	canvas.sessionButton = sessionButton
 end
 
 local function Refresh(canvas)
@@ -120,7 +93,7 @@ local function Refresh(canvas)
 		bodyHeight = 48
 	end
 	local y = canvas.aboutY or -142
-	canvas.inner:SetHeight(-(y - 16) + 28 + bodyHeight + 12 + 22 + 6 + 22 + 24)
+	canvas.inner:SetHeight(-(y - 16) + 28 + bodyHeight + 12 + 22 + 24)
 end
 
 ns.Settings:AddPage({

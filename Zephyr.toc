@@ -39,9 +39,13 @@ Modules\Chat.lua
 Modules\Tooltips.lua
 Settings\UI.lua
 Settings\Core.lua
+Settings\Layout.lua
 Settings\PageGeneral.lua
+Settings\PageQuesting.lua
 Settings\PageVendors.lua
-Settings\PageModules.lua
+Settings\PageBags.lua
+Settings\PageProgress.lua
+Settings\PageChat.lua
 Settings\PageLists.lua
 Settings\PageRestock.lua
 Settings\PageProfiles.lua

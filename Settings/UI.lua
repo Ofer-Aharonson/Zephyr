@@ -97,19 +97,23 @@ function ns.UI.Header(parent, text, y)
 	return 22
 end
 
+-- spec.indent (pixels) nests a row under another; spec.enabled() greys it out when its parent is off.
+-- A row without a description is short.
 function ns.UI.CheckRow(parent, spec, y)
+	local hasDesc = spec.desc and spec.desc ~= ""
+	local height = hasDesc and 46 or 28
 	local row = CreateFrame("Button", nil, parent)
 	row:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, y)
 	row:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -8, y)
-	row:SetHeight(50)
+	row:SetHeight(height)
 
 	local hover = row:CreateTexture(nil, "BACKGROUND")
 	hover:SetAllPoints()
-	hover:SetColorTexture(0.45, 0.32, 0.12, 0.12)
+	hover:SetColorTexture(1, 1, 1, 0.06)
 	hover:Hide()
 
 	local box = CreateFrame("CheckButton", nil, row, "UICheckButtonTemplate")
-	box:SetPoint("TOPLEFT", 2, -2)
+	box:SetPoint("TOPLEFT", 2 + (spec.indent or 0), -1)
 	box:SetSize(26, 26)
 	if box.Text then
 		box.Text:SetText("")
@@ -133,14 +137,24 @@ function ns.UI.CheckRow(parent, spec, y)
 	desc:SetText(spec.desc or "")
 	ns.UI.Ink(desc, "soft")
 
+	local function Usable()
+		return not spec.enabled or spec.enabled()
+	end
+
 	local function Sync()
 		if not ns.db then
 			return
 		end
 		box:SetChecked(spec.get() and true or false)
+		local usable = Usable()
+		box:SetEnabled(usable)
+		ns.UI.Ink(name, usable and "ink" or "soft")
 	end
 
 	local function Toggle()
+		if not Usable() then
+			return
+		end
 		spec.set(not spec.get())
 		Sync()
 		ns:OnOptionsChanged()
@@ -177,7 +191,7 @@ function ns.UI.CheckRow(parent, spec, y)
 	row.nameText = name
 	row.descText = desc
 	Sync()
-	return 50, row
+	return height, row
 end
 
 function ns.UI.NumberRow(parent, spec, y)

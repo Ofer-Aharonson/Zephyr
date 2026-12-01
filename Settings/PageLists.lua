@@ -502,7 +502,7 @@ end
 
 ns.Settings:AddPage({
 	key = "lists",
-	title = "Lists",
+	title = "Keep and sell lists",
 	build = Build,
 	refresh = Refresh,
 })

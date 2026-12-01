@@ -36,7 +36,7 @@ Tested on the live World of Warcraft: Forever client (`Interface 16001`).
 
 Open **Options → AddOns → Zephyr**, or type `/zephyr settings`.
 
-There are seven pages: General, Vendors, Modules, Lists, Restock, Profiles and About. Every option has a one-line summary, and hovering it tells you what it never does. On the Lists page, click a bag icon to keep it (left) or sell it (right), or drop an item on the page.
+Pages are grouped by what you are doing: **Zephyr** (what it did this session, quick buttons, find an item), **Questing**, **Vendors and mail**, **Bags and bank**, **Progress**, **Chat and tooltips**, then **Keep and sell lists**, **Restock**, **Profiles** and **About**. Optional extras sit next to the related settings, with their own options indented under them. Every option has a one-line summary, and hovering it tells you what it never does. On the Lists page, click a bag icon to keep it (left) or sell it (right), or drop an item on the page.
 
 ## Commands
 
