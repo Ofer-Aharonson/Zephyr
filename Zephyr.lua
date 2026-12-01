@@ -8,6 +8,7 @@ ns.DB_VERSION = 4
 local defaults = {
 	dbVersion = 4,
 	debug = false,
+	ui = { style = "parchment" },
 	loot = { enabled = true },
 	vendor = {
 		sellJunk = true,
@@ -609,35 +610,23 @@ loader:SetScript("OnEvent", function(_, event, name)
 			ns:InitDB()
 		end
 		ns:RefreshEnabled()
-		if ns.Loot then
-			ns.Loot:Start()
+		local function SafeStart(module)
+			if module and module.Start then
+				local ok, err = pcall(module.Start, module)
+				if not ok then
+					geterrorhandler()(err)
+				end
+			end
 		end
-		if ns.Vendor then
-			ns.Vendor:Start()
-		end
-		if ns.Marks then
-			ns.Marks:Start()
-		end
-		if ns.Settings then
-			ns.Settings:Start()
-		end
-		if ns.Mail then
-			ns.Mail:Start()
-		end
-		if ns.Quest then
-			ns.Quest:Start()
-		end
-		if ns.Cinematic then
-			ns.Cinematic:Start()
-		end
-		if ns.Stand then
-			ns.Stand:Start()
-		end
-		if ns.Delete then
-			ns.Delete:Start()
-		end
-		if ns.Trainer then
-			ns.Trainer:Start()
-		end
+		SafeStart(ns.Loot)
+		SafeStart(ns.Vendor)
+		SafeStart(ns.Marks)
+		SafeStart(ns.Settings)
+		SafeStart(ns.Mail)
+		SafeStart(ns.Quest)
+		SafeStart(ns.Cinematic)
+		SafeStart(ns.Stand)
+		SafeStart(ns.Delete)
+		SafeStart(ns.Trainer)
 	end
 end)
