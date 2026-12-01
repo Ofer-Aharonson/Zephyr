@@ -8,6 +8,15 @@ local open = false
 local halted = false
 local lastTake
 local repeats = 0
+local takenCopper = 0
+local takenItems = 0
+local countedTake = {}
+
+local function ResetTaken()
+	takenCopper = 0
+	takenItems = 0
+	countedTake = {}
+end
 
 local function RememberTake(key)
 	if key == lastTake then
@@ -39,8 +48,13 @@ local function ProcessInbox()
 		local _, _, _, _, money, cod, _, hasItem, _, _, _, _, isGM = GetInboxHeaderInfo(index)
 		if not isGM and (not cod or cod == 0) then
 			if money and money > 0 then
-				if not RememberTake("gold:" .. index) then
+				local key = "gold:" .. index
+				if not RememberTake(key) then
 					return
+				end
+				if not countedTake[key] then
+					countedTake[key] = true
+					takenCopper = takenCopper + (tonumber(money) or 0)
 				end
 				ns:Debug("mail take gold #" .. index)
 				TakeInboxMoney(index)
@@ -48,9 +62,19 @@ local function ProcessInbox()
 			end
 			if hasItem then
 				for attach = ATTACHMENTS_MAX_RECEIVE or 16, 1, -1 do
-					if GetInboxItem(index, attach) then
-						if not RememberTake("item:" .. index .. ":" .. attach) then
+					local itemName, _, _, itemCount = GetInboxItem(index, attach)
+					if itemName then
+						local key = "item:" .. index .. ":" .. attach
+						if not RememberTake(key) then
 							return
+						end
+						if not countedTake[key] then
+							countedTake[key] = true
+							local amount = tonumber(itemCount) or 1
+							if amount < 1 then
+								amount = 1
+							end
+							takenItems = takenItems + amount
 						end
 						ns:Debug("mail take item #" .. index .. ":" .. attach)
 						TakeInboxItem(index, attach)
@@ -93,6 +117,9 @@ function Mail:Start()
 			return
 		end
 		if event == "MAIL_SHOW" or (event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" and arg1 == Enum.PlayerInteractionType.MailInfo) then
+			if not open or event == "MAIL_SHOW" then
+				ResetTaken()
+			end
 			open = true
 			halted = false
 			lastTake = nil
@@ -104,6 +131,14 @@ function Mail:Start()
 			Kick()
 		elseif event == "MAIL_CLOSED" then
 			open = false
+			if (takenCopper > 0 or takenItems > 0) and ns.Stats then
+				ns.Stats:Record("mail", { copper = takenCopper, items = takenItems })
+				local summary = ns.Stats:Summary("mail")
+				if summary then
+					ns:Say("mail", summary)
+				end
+			end
+			ResetTaken()
 		elseif event == "MAIL_INBOX_UPDATE" and open then
 			Kick()
 		end

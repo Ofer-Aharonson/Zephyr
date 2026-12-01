@@ -13,6 +13,8 @@
 ## X-Website: https://www.curseforge.com/wow/addons/zephyr
 
 Zephyr.lua
+Output.lua
+Stats.lua
 Loot.lua
 Vendor.lua
 Marks.lua
