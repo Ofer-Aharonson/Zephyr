@@ -23,3 +23,5 @@ Cinematic.lua
 Stand.lua
 Delete.lua
 Settings.lua
+QuickPanel.lua
+Compartment.lua

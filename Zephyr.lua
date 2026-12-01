@@ -24,6 +24,7 @@ local defaults = {
 	cinematic = { enabled = false },
 	stand = { enabled = true },
 	delete = { enabled = true },
+	quickPanel = {},
 }
 
 ns.enabled = { loot = false, sell = false, repair = false }
@@ -127,6 +128,7 @@ function ns:OnOptionsChanged()
 	if ns.Settings and ns.Settings.Refresh then
 		ns.Settings:Refresh()
 	end
+	if ns.QuickPanel and ns.QuickPanel.Refresh then ns.QuickPanel:Refresh() end
 end
 
 local function MigrateDB(db)
@@ -442,6 +444,7 @@ local function PrintHelp()
 	ns:Print("stand " .. (ns.db.stand.enabled and "on" or "off")
 		.. "  delete " .. (ns.db.delete.enabled and "on" or "off"))
 	ns:Print("keep " .. CountKeys(ns.db.vendor.neverSell) .. "  sellitem " .. CountKeys(ns.db.vendor.alwaysSell))
+	ns:Print("/zephyr opens the quick panel")
 	ns:Print("/zephyr loot|sell|repair|mail|quest|gossip|cinematic|stand|delete")
 	ns:Print("/zephyr debug|marks|lists|settings")
 	ns:Print("/zephyr keep|unkeep|sellitem|unsell [link|id]")
@@ -491,8 +494,17 @@ SlashCmdList.ZEPHYR = function(msg)
 	local cmd, rest = msg:match("^(%S+)%s*(.*)$")
 	cmd = cmd and cmd:lower() or ""
 
-	if cmd == "" or cmd == "help" then
+	if cmd == "help" then
 		PrintHelp()
+		return
+	end
+
+	if cmd == "" then
+		if ns.QuickPanel and ns.QuickPanel.Toggle then
+			ns.QuickPanel:Toggle()
+		else
+			PrintHelp()
+		end
 		return
 	end
 
