@@ -1,6 +1,8 @@
 local addonName, ns = ...
 
-ns.VERSION = "1.1.1"
+local version = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version")
+if not version or version == "" or version:find("^@") then version = "dev" end
+ns.VERSION = version
 ns.DB_VERSION = 4
 
 local defaults = {
@@ -17,13 +19,8 @@ local defaults = {
 		restock = { enabled = true, items = {} },
 	},
 	mail = { enabled = true },
-	quest = { enabled = true, accept = false },
+	quest = { enabled = true },
 	gossip = { enabled = true },
-	life = {
-		releasePvP = true,
-		acceptRes = true,
-		skipCombatRes = true,
-	},
 	cinematic = { enabled = false },
 	stand = { enabled = true },
 	delete = { enabled = true },
@@ -57,10 +54,6 @@ end
 
 function ns:HoldSkip()
 	return IsShiftKeyDown()
-end
-
-function ns:Waits()
-	return ns:HoldSkip()
 end
 
 function ns:ItemIDFromArg(arg)
@@ -151,29 +144,15 @@ local function MigrateDB(db)
 		db.mail = db.mail or { enabled = true }
 		db.quest = db.quest or { enabled = true }
 		db.gossip = db.gossip or { enabled = true }
-		db.life = db.life or { releasePvP = true, acceptRes = true, skipCombatRes = true }
-		db.cinematic = db.cinematic or { enabled = true }
+		db.cinematic = db.cinematic or { enabled = false }
 		db.stand = db.stand or { enabled = true }
 		db.delete = db.delete or { enabled = true }
 	end
 	if version < 4 then
 		db.quest = db.quest or {}
-		db.quest.accept = false
+		db.quest.accept = nil
 	end
 	db.dbVersion = ns.DB_VERSION
-end
-
-function ns:IsHardcore()
-	if not C_GameRules then
-		return false
-	end
-	if C_GameRules.IsHardcoreActive and C_GameRules.IsHardcoreActive() then
-		return true
-	end
-	if C_GameRules.IsGameRuleActive and Enum and Enum.GameRule and Enum.GameRule.HardcoreRuleset then
-		return C_GameRules.IsGameRuleActive(Enum.GameRule.HardcoreRuleset) and true or false
-	end
-	return false
 end
 
 local characterKey
@@ -254,7 +233,9 @@ local function BindProfile()
 	end
 	local name = store.profileKeys[key]
 	if not ValidProfileName(name) then
-		name = "Default"
+		-- A character new to Zephyr gets its own profile, so keep, sell and restock lists
+		-- are per character. Characters already on a shared profile keep it.
+		name = ValidProfileName(key) or "Default"
 		store.profileKeys[key] = name
 	end
 	if type(store.profiles[name]) ~= "table" then
@@ -294,7 +275,7 @@ function ns:CurrentProfile()
 	if not key then
 		return "Default"
 	end
-	return ProfileStore().profileKeys[key] or "Default"
+	return ProfileStore().profileKeys[key] or ValidProfileName(key) or "Default"
 end
 
 function ns:ProfileNames()
@@ -368,13 +349,11 @@ function ns:DeleteProfile(name)
 		return false
 	end
 	store.profiles[name] = nil
+	-- Other characters that used this profile get their own again at next login.
 	for charKey, used in pairs(store.profileKeys) do
 		if used == name then
-			store.profileKeys[charKey] = "Default"
+			store.profileKeys[charKey] = nil
 		end
-	end
-	if type(store.profiles.Default) ~= "table" then
-		store.profiles.Default = {}
 	end
 	return true
 end
@@ -406,16 +385,23 @@ function ns:InitDB()
 		return
 	end
 	local store = ProfileStore()
+	local key = CharacterKey()
+	-- Settings from before profiles existed live in this character's own ZephyrDB.
+	-- Import them once per character, into that character's new profile.
+	if type(store.global.legacyImported) ~= "table" then
+		store.global.legacyImported = {}
+	end
 	local old
-	if type(ZephyrDB) == "table" and ZephyrDB.vendor and not ZephyrDB.profiles then
+	if not ValidProfileName(store.profileKeys[key]) and not store.global.legacyImported[key]
+		and type(ZephyrDB) == "table" and ZephyrDB.vendor and not ZephyrDB.profiles then
 		old = ZephyrDB
 	end
 	BindProfile()
-	if old and not store.global.importedLegacy then
-		for key, value in pairs(old) do
-			ns.db[key] = value
+	if old then
+		for field, value in pairs(old) do
+			ns.db[field] = value
 		end
-		store.global.importedLegacy = true
+		store.global.legacyImported[key] = true
 		BindProfile()
 	end
 end
@@ -548,12 +534,14 @@ SlashCmdList.ZEPHYR = function(msg)
 
 	if simple[cmd] then
 		local name, on = simple[cmd]()
+		ns:OnOptionsChanged()
 		ns:Print(name .. " " .. (on and "on" or "off"))
 		return
 	end
 
 	if cmd == "debug" then
 		ns.db.debug = not ns.db.debug
+		ns:OnOptionsChanged()
 		ns:Print("debug " .. (ns.db.debug and "on" or "off"))
 		return
 	end
@@ -638,9 +626,6 @@ loader:SetScript("OnEvent", function(_, event, name)
 		end
 		if ns.Quest then
 			ns.Quest:Start()
-		end
-		if ns.Life then
-			ns.Life:Start()
 		end
 		if ns.Cinematic then
 			ns.Cinematic:Start()

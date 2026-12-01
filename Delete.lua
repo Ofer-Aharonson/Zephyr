@@ -14,7 +14,7 @@ local function CursorQuality()
 end
 
 local function ConfirmGreyDelete()
-	if not ns.db.delete.enabled or ns:Waits() then
+	if not ns.db.delete.enabled or ns:HoldSkip() then
 		return
 	end
 	local quality = CursorQuality()

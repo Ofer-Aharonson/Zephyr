@@ -3,6 +3,10 @@ local _, ns = ...
 local Stand = {}
 ns.Stand = Stand
 
+-- Welcoming Campfire, the camp rest buff. Matching by spell ID keeps this working on
+-- non-English clients; the English name stays as a fallback.
+local CAMP_REST_SPELL_ID = 1229739
+
 local mountErrors = {
 	ERR_NOT_WHILE_MOUNTED,
 	ERR_ATTACK_MOUNTED,
@@ -43,6 +47,9 @@ local function HasCampRest()
 		if not aura then
 			break
 		end
+		if aura.spellId == CAMP_REST_SPELL_ID then
+			return true
+		end
 		local name = type(aura.name) == "string" and aura.name:lower() or ""
 		if name == "welcoming campfire" then
 			return true
@@ -55,7 +62,7 @@ function Stand:Start()
 	local frame = CreateFrame("Frame")
 	frame:RegisterEvent("UI_ERROR_MESSAGE")
 	frame:SetScript("OnEvent", function(_, _, _, message)
-		if not ns.db.stand.enabled or ns:Waits() then
+		if not ns.db.stand.enabled or ns:HoldSkip() then
 			return
 		end
 		if Matches(mountErrors, message) then

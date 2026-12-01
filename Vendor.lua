@@ -12,13 +12,19 @@ local repairedThisVisit = false
 local brokePrinted = false
 local sellHalted = false
 local sellWaves = 0
+local refusedItems = {}
+local lastSellID
 
 local function PaceSell(sellOne)
 	sellWaves = sellWaves + 1
 	local tries = 0
 	local function step()
 		if not merchantOpen or sellHalted or tries >= 40 then
+			local hitCap = tries >= 40 and merchantOpen and not sellHalted
 			sellWaves = sellWaves - 1
+			if hitCap and sellOne(true) then
+				ns:Print("Stopped selling after 40 items. Talk to the merchant again to sell the rest.")
+			end
 			return
 		end
 		tries = tries + 1
@@ -195,12 +201,14 @@ local function BagHasKeptPoor()
 	return false
 end
 
-local function SellOneKeptSafeJunk()
+local function SellOneKeptSafeJunk(dry)
 	for bag = FIRST_BAG, LAST_BAG do
 		local slots = C_Container.GetContainerNumSlots(bag) or 0
 		for slot = 1, slots do
-			if IsBlizzardJunk(bag, slot) then
-				if C_Container.UseContainerItem then
+			local junk, itemID = IsBlizzardJunk(bag, slot)
+			if junk and not refusedItems[itemID] then
+				if not dry and C_Container.UseContainerItem then
+					lastSellID = itemID
 					C_Container.UseContainerItem(bag, slot)
 				end
 				return true
@@ -307,18 +315,21 @@ local function PlannedSales()
 	return table.concat(parts, ", ")
 end
 
-local function SellOneAlways()
+local function SellOneAlways(dry)
 	for bag = FIRST_BAG, LAST_BAG do
 		local slots = C_Container.GetContainerNumSlots(bag) or 0
 		for slot = 1, slots do
 			local info = ContainerInfo(bag, slot)
 			local itemID = info and info.itemID
-			if itemID and ns.db.vendor.alwaysSell[itemID] and not ns.db.vendor.neverSell[itemID] then
+			if itemID and ns.db.vendor.alwaysSell[itemID] and not ns.db.vendor.neverSell[itemID] and not refusedItems[itemID] then
 				local name, _, quality, _, _, _, _, _, _, _, sellPrice = ItemInfo(info.hyperlink or itemID)
 				if quality ~= POOR and name and sellPrice and sellPrice > 0 then
-					ns:Debug("selling always-sell " .. (info.hyperlink or name))
-					if C_Container.UseContainerItem then
-						C_Container.UseContainerItem(bag, slot)
+					if not dry then
+						ns:Debug("selling always-sell " .. (info.hyperlink or name))
+						if C_Container.UseContainerItem then
+							lastSellID = itemID
+							C_Container.UseContainerItem(bag, slot)
+						end
 					end
 					return true
 				end
@@ -410,7 +421,7 @@ local function StartVendorPass()
 	if not merchantOpen then
 		return
 	end
-	if ns:Waits() then
+	if ns:HoldSkip() then
 		ns:Debug("vendor pass skipped: waiting")
 		return
 	end
@@ -533,6 +544,8 @@ function Vendor:OnMerchantShow()
 	repairedThisVisit = false
 	brokePrinted = false
 	sellHalted = false
+	wipe(refusedItems)
+	lastSellID = nil
 	HookJunkConfirm()
 	ns:Debug("merchant opened")
 	C_Timer.After(0, StartVendorPass)
@@ -602,7 +615,11 @@ function Vendor:Start()
 	end
 	frame:SetScript("OnEvent", function(_, event, arg1, arg2)
 		if event == "UI_ERROR_MESSAGE" then
-			if merchantOpen and (arg2 == ERR_VENDOR_DOESNT_BUY or arg2 == ERR_TOO_MUCH_GOLD) then
+			if merchantOpen and arg2 == ERR_VENDOR_DOESNT_BUY and lastSellID then
+				-- This merchant will not take that one item; keep selling the rest.
+				refusedItems[lastSellID] = true
+				ns:Debug("vendor refused item " .. lastSellID .. ", skipping it")
+			elseif merchantOpen and (arg2 == ERR_VENDOR_DOESNT_BUY or arg2 == ERR_TOO_MUCH_GOLD) then
 				sellHalted = true
 				ns:Debug("sell halted: vendor refused or gold capped")
 			end
