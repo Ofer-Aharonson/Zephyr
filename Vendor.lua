@@ -417,14 +417,16 @@ function Vendor:RepairNow(quiet)
 		ns:Debug("repair skipped: not enough gold, cost " .. cost)
 		return
 	end
+	local repairAll = RepairAllItems or (C_MerchantFrame and C_MerchantFrame.RepairAllItems)
+	if not repairAll then
+		ns:Debug("repair skipped: no repair API")
+		return
+	end
 	repairedThisVisit = true
 	if RepairAllItems then
 		RepairAllItems(false)
-	elseif C_MerchantFrame and C_MerchantFrame.RepairAllItems then
-		C_MerchantFrame.RepairAllItems()
 	else
-		ns:Debug("repair skipped: no repair API")
-		return
+		C_MerchantFrame.RepairAllItems()
 	end
 	ns:Say("repair", "Mended for " .. ns:CoinText(cost))
 	ns:Debug("RepairAllItems(player) cost=" .. cost)

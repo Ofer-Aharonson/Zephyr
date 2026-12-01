@@ -457,6 +457,7 @@ function Loot:OnLootReady(autoLoot)
 	end
 
 	if ns:HoldSkip() or not ShouldAutoloot(autoLoot) then
+		StopLootTicker()
 		ResetLootFrame()
 		return
 	end
