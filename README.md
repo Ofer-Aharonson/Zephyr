@@ -74,7 +74,7 @@ The folder name must be `Zephyr`, and it must contain `Zephyr.toc`.
 
 **Summary**
 
-Fast loot, vendors, mail, quests, and other obvious-click quality of life.
+Fast loot, vendors, mail, quests, and the other obvious clicks. Plus alt inventory, account gold, XP rate and more, each one optional.
 
 **Description**
 
@@ -87,26 +87,32 @@ What it does
 - A lone vendor, binder, trainer, bank, or inn is opened. A story line stays up.
 - The flight master stays up. I can't read your mind.
 - Coin, quest items, and free loot that fits are taken. A locked roll stays up.
-- Poor junk is sold. A poor item you marked to keep is not sold with it.
+- Poor junk is sold. A poor item you marked to keep is not sold with it. Hover an item to see what Zephyr will do with it.
 - Repair uses your own coin. Restock buys the amount you are still short, in one purchase.
 - Mail takes gold and attachments. COD mail stays.
 - Welcoming Campfire keeps you seated. Loot, a flight, or a refused interact still stands you.
 - A poor item is confirmed when you delete it.
 - Zephyr does not release a corpse, and does not accept a resurrection, summon, duel, trade, or party invite.
-- Train all sits beside Train and buys what you can afford when you press it. Be ready.
+- Train all sits beside Train. It asks first and tells you what it will cost.
+
+Extras, each one can be turned off
+
+- Alt inventory: tooltips show what every character has in bags and bank. Search them all with `/zephyr find`.
+- Account gold, with 30 days of earned and spent.
+- XP per hour and time to level, plus a summary when you ding.
+- Instance limit: counts your 5 dungeons an hour and warns you from the 4th.
+- Bag value, a bank deposit button, reputation bar that follows what you just gained, clickable links in chat, and guild rank on player tooltips.
 
 Settings
 
-Options → AddOns → Zephyr. The Zephyr row is the about page. The plus opens one page per feature.
+Options → AddOns → Zephyr, or `/zephyr settings`. Pages are grouped by what you're doing: questing, vendors and mail, bags and bank, progress, chat and tooltips.
 
 Commands
 
-- `/zephyr` prints the commands.
+- `/zephyr` opens a quick panel with the main switches.
+- `/zephyr help` lists every command.
 - `/zephyr settings`
-- `/zephyr keep [link or id]`
-- `/zephyr unkeep [link or id]`
-- `/zephyr sellitem [link or id]`
-- `/zephyr unsell [link or id]`
+- `/zephyr status` gives what to paste in a bug report.
 
 ## License
 

@@ -1,48 +1,60 @@
-# Zephyr Changelog
+# Zephyr Changelog - 1.2.0 - Release
 
-## Unreleased
+The big one. A new settings window, a lot of new extras, and every extra can be switched off.
 
-- Saved settings are confirmed working on the live Forever client. The beta warning is gone from the settings pages.
-- The About page is shorter. The version shown there now comes from the addon file.
-- Removed leftover code from the beta.
-- A new character gets its own profile, so keep, sell and restock lists are per character. Old settings from before profiles are imported once for each character, not just the first.
-- Deleting a profile gives the characters that used it their own profile again.
-- Welcoming Campfire is detected by spell ID, so camp rest works on every language.
-- Train all asks first and shows how many skills it will train and what they cost.
-- `/zephyr settings` opens the settings window more reliably.
+## Settings
+
+- New settings window, grouped by what you're doing: **Zephyr** (what it did this session, find an item), **Questing**, **Vendors and mail**, **Bags and bank**, **Progress**, **Chat and tooltips**, plus **Keep and sell lists**, **Restock**, **Profiles** and **About**.
+- Every option has a one-line summary, and hovering it tells you what Zephyr never does.
+- Extras sit next to the settings they belong to. Their options are greyed out while they're off.
+- `/zephyr` opens a small quick panel with the main switches. `/zephyr help` lists the commands. Zephyr is in the addon list too.
+
+## New extras (all can be turned off)
+
+- **Alt inventory:** item tooltips show how many each of your characters has, in bags and bank. `/zephyr bank` shows every bank you've opened, `/zephyr find <name>` searches all your characters.
+- **Bag value:** what your bags are worth at a vendor, and how much of it is junk.
+- **Bank deposit button:** one click moves trade goods into the bank. Restock items stay in your bags.
+- **Account gold:** gold on every character, the total, and 30 days of earned and spent.
+- **XP rate:** XP per hour, time to level, about how many kills or quests to go, and a summary when you level up.
+- **Reputation:** the faction you just gained with goes on your rep bar.
+- **Instance limit:** counts the dungeons you entered this hour (Classic allows 5) and warns you from the 4th. Lists raid lockouts.
+- **Chat links and copy:** web addresses in chat become clickable to copy, and a small button copies the chat window.
+- **Player tooltips:** guild rank, and whether they're a friend, in your guild, or ignored.
+- **Party quest progress** and **item and spell IDs** are there too, off unless you turn them on.
+
+## Vendors, bags and mail
+
+- Bag tooltips say what Zephyr will do with an item: "Zephyr sells this for 12s", or that it keeps it.
+- Preview what would be sold before it happens. A sell limit keeps expensive sell-list items.
 - A merchant that refuses one item no longer stops the rest from selling.
-- Selling that stops after 40 items now says so.
-- The toggle commands (`mail`, `quest`, `gossip`, `cinematic`, `stand`, `delete`, `debug`) refresh an open settings page.
-- The settings window is rebuilt: six pages instead of thirteen (General, Vendors, Lists, Restock, Profiles, About), each setting with a short description and tooltip, drawn on the game's own settings background.
-- Profiles page has a dropdown, create, copy, delete, reset, and export/import of a profile as text.
-- Lists page has a filter box, item icons, counts, an x button on every row, and moves an item between Keep and Sell.
-- Restock page shows icons, how many you have, and saves a count when you click away.
-- `/zephyr` opens a quick panel with the main toggles. `/zephyr help` prints the commands. There is also an entry in the addon list.
-- `/zephyr status` prints version, client build, profile and feature state for bug reports; the About page has a Copy debug info button.
-- `/zephyr last` and the Vendors page show what the last vendor and mail visits did.
-- Chat messages for selling, repairs, restocking and mail can be chat, floating text or off (`/zephyr output`).
-- Bag marks: an optional check mark on keep-list items, with a choice of corner and size.
-- A Preview button at the merchant shows what would be sold. A sell limit skips always-sell items worth more than the gold amount you set (`/zephyr selllimit`).
-- Loot windows get a 2.5 second safety timer so loot is never left hidden. Missing Blizzard frames no longer cause errors.
-- Flight master wording corrected: a flight master stays up and Zephyr never picks a destination.
-- Bag tooltips say what Zephyr will do with an item: "Zephyr sells this for 12s", or that it keeps it. Turn it off on the Vendors page or with `/zephyr tooltip`.
-- `/zephyr session` (and This session on the About page) totals what you sold, repaired, restocked, took from mail, turned in and looted since you logged in.
-- `/zephyr log` (What Zephyr did) lists the last 30 things Zephyr did, with the time.
-- `/zephyr lootlog` (Loot log) lists the last 50 items you looted and where they came from.
-- After two or more quest turn-ins in a row, one line sums up the XP and gold.
-- New Modules page in settings. Every extra below can be switched off there or with `/zephyr module <name>`; `/zephyr modules` lists them.
-- **Alt inventory:** item tooltips show how many each of your characters has in bags and bank. `/zephyr bank` lists every bank you've opened, `/zephyr find <name>` searches all characters.
-- **Bag value:** what your bags are worth at a vendor and how much is junk (backpack tooltip, `/zephyr worth`).
-- **Bank deposit button:** beside the bank, moves trade goods from your bags into it on your click. Restock items stay in your bags.
-- **Account gold:** every character's gold, the total, and 30 days of earned and spent (`/zephyr gold`).
-- **XP rate:** XP per hour, time to level, kills and quests to level, rested XP (XP bar tooltip, `/zephyr xp`), plus a summary line when you level up.
-- **Reputation:** the faction you just gained with goes on your rep bar; `/zephyr rep` totals the session.
-- **Instance limit:** counts the dungeons you entered this hour (5 allowed), warns from the 4th, lists raid lockouts (`/zephyr instances`).
-- **Chat links and copy:** web addresses in chat become clickable to copy, and a small button copies the chat window (`/zephyr copychat`).
-- **Player tooltip extras:** guild rank, and whether a player is your friend, in your guild, or ignored.
-- **Party quest progress** (off by default) and **item and spell IDs** in tooltips (off by default).
-- `/zephyr info` and the addon-list tooltip show a short summary from the modules that are on.
-- Settings regrouped by what you are doing: Zephyr (home), Questing, Vendors and mail, Bags and bank, Progress, Chat and tooltips, Keep and sell lists, Restock, Profiles, About. The separate Modules page is gone; each extra sits with the settings it belongs to, its options indented and greyed out while it is off.
+- Optional check mark on keep-list items, with your choice of corner and size.
+- After a vendor or mailbox visit, one line says what was sold, repaired, restocked or taken.
+- Choose where each kind of message goes: chat, floating text, or nowhere.
+
+## Quests and loot
+
+- Two or more turn-ins in a row get one line with the total XP and gold.
+- Loot log: the last 50 things you looted and where from.
+- A safety timer makes sure the loot window always comes back if something is left.
+
+## Profiles
+
+- Keep, sell and restock lists are now per character. Characters already on the shared Default profile keep it until you pick another.
+- Profiles can be copied, reset, and shared as text (export and import).
+
+## Fixes
+
+- Welcoming Campfire works on every game language.
+- Train all asks first and shows the count and the cost.
+- `/zephyr settings` opens the window reliably.
+- Old settings from before profiles are imported for every character, not just the first one.
+- Repairs no longer get skipped for a whole visit by a missing game function.
+- Flight masters: the text said Zephyr opens the map. It never did; the flight master stays up for you.
+
+## For bug reports
+
+- `/zephyr status`, or **Copy debug info** on the About page, gives the version, game build and settings in one block.
+- **What Zephyr did** on the Zephyr page lists its last 30 actions.
 
 # 1.1.1 - Release
 
