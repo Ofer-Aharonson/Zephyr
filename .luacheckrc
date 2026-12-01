@@ -24,6 +24,8 @@ globals = {
 -- UIErrorsFrame, AddonCompartmentFrame, UISpecialFrames, GetLocale,
 -- geterrorhandler, and time are reserved for modules landing beside this tree.
 read_globals = {
+	"Constants",
+	"IsLoggedIn",
 	"BANK_CONTAINER",
 	"C_FriendList",
 	"C_Reputation",
