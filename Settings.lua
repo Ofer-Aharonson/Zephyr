@@ -7,7 +7,7 @@ local NAME_WIDTH = 168
 local ROW_HEIGHT = 30
 local INK = { 0.22, 0.12, 0.05 }
 local INK_SOFT = { 0.40, 0.26, 0.13 }
-local SAVE_NOTE = "WoW Forever beta has a bug and will not keep these settings after a reload.\nThey work for this session only. It will be fixed once the game is live."
+local SAVE_NOTE = "SavedVariables not loading after a reload was reported as a beta issue.\nThe live client must be checked before we can say whether it is resolved. Verify that your settings survive /reload and a full game restart."
 
 local panel
 local child
@@ -1309,7 +1309,7 @@ function SettingsUI:Start()
 		"The plus icon opens one page per feature: Loot, Sell, Repair, Mail, Quests, Gossip, Cinematics, Stand, Delete, Debug, Restock, Lists, and Profiles. This looks messy, but it gives me a way to implement more features in the future.",
 		"",
 		"Known issue",
-		"WoW Forever beta does not load saved settings after a reload. Repair, Restock, Lists, and Profiles say so on the page. They work for the current session only.",
+		"SavedVariables not loading after a reload was reported as a beta issue. The live client must be checked before we can say whether it is resolved. Verify that your settings survive /reload and a full game restart.",
 	}, "\n"))
 	Ink(changes, INK)
 	changes:SetHeight(1100)
