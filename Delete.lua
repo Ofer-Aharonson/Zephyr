@@ -35,6 +35,10 @@ local function ConfirmGreyDelete()
 				edit:SetText(DELETE_ITEM_CONFIRM_STRING)
 			end
 			if popup.button1 and popup.button1.IsEnabled and popup.button1:IsEnabled() and popup.button1.Click then
+				if ns.History and GetCursorInfo then
+					local _, _, link = GetCursorInfo()
+					ns.History:Action("info", "Deleted " .. tostring(link or "a grey item"))
+				end
 				popup.button1:Click()
 				ns:Debug("confirmed grey delete")
 				return

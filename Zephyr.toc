@@ -15,9 +15,11 @@
 Zephyr.lua
 Output.lua
 Stats.lua
+History.lua
 Profiles.lua
 Loot.lua
 Vendor.lua
+Tooltip.lua
 Marks.lua
 Mail.lua
 Quest.lua

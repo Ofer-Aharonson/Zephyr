@@ -149,6 +149,22 @@ local function Build(canvas)
 			ns.db.vendor.keepMarks = value and true or false
 		end,
 	}, y, rows)
+	y = y - 4
+	y = y - AddCheck(inner, {
+		name = "Sell value in tooltips",
+		desc = "Bag tooltips say what Zephyr will sell an item for, or that it keeps it.",
+		never = "",
+		get = function()
+			local vendor = (ns.db and ns.db.vendor) or {}
+			return vendor.tooltip ~= false
+		end,
+		set = function(value)
+			if type(ns.db.vendor) ~= "table" then
+				ns.db.vendor = {}
+			end
+			ns.db.vendor.tooltip = value and true or false
+		end,
+	}, y, rows)
 
 	y = y - 4
 	local cornerLabel = inner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
