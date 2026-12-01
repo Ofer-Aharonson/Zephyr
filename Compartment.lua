@@ -62,6 +62,14 @@ local function OnCompartmentEnter(menuItem)
 			GameTooltip:AddLine(spec.label .. ": off", 1, 0.35, 0.35)
 		end
 	end
+	local summary = ns.Modules and ns.Modules:SummaryLines() or {}
+	if #summary > 0 then
+		GameTooltip:AddLine(" ")
+		for i = 1, #summary do
+			GameTooltip:AddLine(summary[i], 1, 0.82, 0, true)
+		end
+	end
+	GameTooltip:AddLine(" ")
 	GameTooltip:AddLine("Left-click: settings. Right-click: quick panel.", 0.8, 0.8, 0.8, true)
 	GameTooltip:Show()
 end

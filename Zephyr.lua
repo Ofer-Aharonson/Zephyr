@@ -32,6 +32,8 @@ local defaults = {
 	delete = { enabled = true },
 	output = { sell = "chat", repair = "chat", restock = "chat", mail = "chat", info = "chat" },
 	quickPanel = {},
+	modules = {},
+	moduleOpts = {},
 }
 
 ns.enabled = { loot = false, sell = false, repair = false }
@@ -136,6 +138,9 @@ function ns:OnOptionsChanged()
 		ns.Settings:Refresh()
 	end
 	if ns.QuickPanel and ns.QuickPanel.Refresh then ns.QuickPanel:Refresh() end
+	if ns.Modules then
+		ns.Modules:Refresh()
+	end
 end
 
 local function MigrateDB(db)
@@ -463,6 +468,9 @@ local function PrintHelp()
 	ns:Print("/zephyr selllimit <gold>")
 	ns:Print("/zephyr last|status|preview|keepmarks|tooltip")
 	ns:Print("/zephyr session|log|lootlog")
+	if ns.Modules then
+		ns:PrintLines(ns.Modules:HelpLines())
+	end
 end
 
 local function PrintList(title, tbl)
@@ -720,6 +728,10 @@ SlashCmdList.ZEPHYR = function(msg)
 		return
 	end
 
+	if ns.Modules and ns.Modules:HandleCommand(cmd, rest) then
+		return
+	end
+
 	PrintHelp()
 end
 
@@ -759,5 +771,6 @@ loader:SetScript("OnEvent", function(_, event, name)
 		SafeStart(ns.Trainer)
 		SafeStart(ns.History)
 		SafeStart(ns.Tooltip)
+		SafeStart(ns.Modules)
 	end
 end)
