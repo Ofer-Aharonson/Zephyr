@@ -952,7 +952,6 @@ function SettingsUI:Start()
 	addButton:SetScript("OnClick", AddFromBox)
 	addBox:SetScript("OnEnterPressed", AddFromBox)
 	restockAnchor.addBox = addBox
-	restockAnchor.addBox = addBox
 
 	restockAnchor:EnableMouse(true)
 	restockAnchor:SetScript("OnMouseUp", function()
@@ -1230,12 +1229,20 @@ function SettingsUI:Open()
 		return
 	end
 	if Settings and Settings.OpenToCategory then
-		if SettingsUI.category then
-			pcall(Settings.OpenToCategory, SettingsUI.category)
+		local category = SettingsUI.category
+		if category then
+			-- Retail-style Settings wants the category ID; older builds take the object.
+			local id = category.GetID and category:GetID() or category.ID
+			if id and pcall(Settings.OpenToCategory, id) then
+				return
+			end
+			if pcall(Settings.OpenToCategory, category) then
+				return
+			end
+		end
+		if pcall(Settings.OpenToCategory, "Zephyr") then
 			return
 		end
-		pcall(Settings.OpenToCategory, "Zephyr")
-		return
 	end
 	if InterfaceOptionsFrame_OpenToCategory then
 		InterfaceOptionsFrame_OpenToCategory(panel)

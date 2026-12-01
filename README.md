@@ -38,7 +38,9 @@ The options screen is the door. The page inside is a ledger on quest parchment. 
 /zephyr unsell [link|id]
 ```
 
-Keep and always-sell lists are per character.
+Keep, always-sell and restock lists are per character. A character new to Zephyr gets its own
+profile. A character already on the shared `Default` profile keeps it until you pick another one
+on the Profiles page. The Copy button on that page copies another profile into this character's.
 
 ## Install
 

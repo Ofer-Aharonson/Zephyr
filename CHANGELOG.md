@@ -5,6 +5,14 @@
 - Saved settings are confirmed working on the live Forever client. The beta warning is gone from the settings pages.
 - The About page is shorter. The version shown there now comes from the addon file.
 - Removed leftover code from the beta.
+- A new character gets its own profile, so keep, sell and restock lists are per character. Old settings from before profiles are imported once for each character, not just the first.
+- Deleting a profile gives the characters that used it their own profile again.
+- Welcoming Campfire is detected by spell ID, so camp rest works on every language.
+- Train all asks first and shows how many skills it will train and what they cost.
+- `/zephyr settings` opens the settings window more reliably.
+- A merchant that refuses one item no longer stops the rest from selling.
+- Selling that stops after 40 items now says so.
+- The toggle commands (`mail`, `quest`, `gossip`, `cinematic`, `stand`, `delete`, `debug`) refresh an open settings page.
 
 # 1.1.1 - Release
 

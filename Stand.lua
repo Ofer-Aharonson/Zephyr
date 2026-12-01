@@ -3,6 +3,10 @@ local _, ns = ...
 local Stand = {}
 ns.Stand = Stand
 
+-- Welcoming Campfire, the camp rest buff. Matching by spell ID keeps this working on
+-- non-English clients; the English name stays as a fallback.
+local CAMP_REST_SPELL_ID = 1229739
+
 local mountErrors = {
 	ERR_NOT_WHILE_MOUNTED,
 	ERR_ATTACK_MOUNTED,
@@ -42,6 +46,9 @@ local function HasCampRest()
 		local aura = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
 		if not aura then
 			break
+		end
+		if aura.spellId == CAMP_REST_SPELL_ID then
+			return true
 		end
 		local name = type(aura.name) == "string" and aura.name:lower() or ""
 		if name == "welcoming campfire" then

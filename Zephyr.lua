@@ -233,7 +233,9 @@ local function BindProfile()
 	end
 	local name = store.profileKeys[key]
 	if not ValidProfileName(name) then
-		name = "Default"
+		-- A character new to Zephyr gets its own profile, so keep, sell and restock lists
+		-- are per character. Characters already on a shared profile keep it.
+		name = ValidProfileName(key) or "Default"
 		store.profileKeys[key] = name
 	end
 	if type(store.profiles[name]) ~= "table" then
@@ -273,7 +275,7 @@ function ns:CurrentProfile()
 	if not key then
 		return "Default"
 	end
-	return ProfileStore().profileKeys[key] or "Default"
+	return ProfileStore().profileKeys[key] or ValidProfileName(key) or "Default"
 end
 
 function ns:ProfileNames()
@@ -347,13 +349,11 @@ function ns:DeleteProfile(name)
 		return false
 	end
 	store.profiles[name] = nil
+	-- Other characters that used this profile get their own again at next login.
 	for charKey, used in pairs(store.profileKeys) do
 		if used == name then
-			store.profileKeys[charKey] = "Default"
+			store.profileKeys[charKey] = nil
 		end
-	end
-	if type(store.profiles.Default) ~= "table" then
-		store.profiles.Default = {}
 	end
 	return true
 end
@@ -385,16 +385,23 @@ function ns:InitDB()
 		return
 	end
 	local store = ProfileStore()
+	local key = CharacterKey()
+	-- Settings from before profiles existed live in this character's own ZephyrDB.
+	-- Import them once per character, into that character's new profile.
+	if type(store.global.legacyImported) ~= "table" then
+		store.global.legacyImported = {}
+	end
 	local old
-	if type(ZephyrDB) == "table" and ZephyrDB.vendor and not ZephyrDB.profiles then
+	if not ValidProfileName(store.profileKeys[key]) and not store.global.legacyImported[key]
+		and type(ZephyrDB) == "table" and ZephyrDB.vendor and not ZephyrDB.profiles then
 		old = ZephyrDB
 	end
 	BindProfile()
-	if old and not store.global.importedLegacy then
-		for key, value in pairs(old) do
-			ns.db[key] = value
+	if old then
+		for field, value in pairs(old) do
+			ns.db[field] = value
 		end
-		store.global.importedLegacy = true
+		store.global.legacyImported[key] = true
 		BindProfile()
 	end
 end
@@ -527,12 +534,14 @@ SlashCmdList.ZEPHYR = function(msg)
 
 	if simple[cmd] then
 		local name, on = simple[cmd]()
+		ns:OnOptionsChanged()
 		ns:Print(name .. " " .. (on and "on" or "off"))
 		return
 	end
 
 	if cmd == "debug" then
 		ns.db.debug = not ns.db.debug
+		ns:OnOptionsChanged()
 		ns:Print("debug " .. (ns.db.debug and "on" or "off"))
 		return
 	end

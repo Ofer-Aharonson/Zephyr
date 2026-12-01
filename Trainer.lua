@@ -43,6 +43,35 @@ local function AffordableCount()
 	return count
 end
 
+local function TotalAffordable()
+	if not GetNumTrainerServices then
+		return 0, 0
+	end
+	local moneyLeft = GetMoney and GetMoney() or 0
+	local count, total = 0, 0
+	for index = 1, GetNumTrainerServices() do
+		local canBuy, cost = CanBuy(index, moneyLeft)
+		if canBuy then
+			count = count + 1
+			total = total + cost
+			moneyLeft = moneyLeft - cost
+		elseif cost > moneyLeft and select(2, GetTrainerServiceInfo(index)) == "available" then
+			break
+		end
+	end
+	return count, total
+end
+
+local function CoinString(amount)
+	if C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString then
+		return C_CurrencyInfo.GetCoinTextureString(amount)
+	end
+	if GetCoinTextureString then
+		return GetCoinTextureString(amount)
+	end
+	return tostring(amount) .. " copper"
+end
+
 local function TrainAll()
 	if not GetNumTrainerServices or not BuyTrainerService then
 		return
@@ -72,7 +101,23 @@ local function HookTrainer()
 	button:SetSize(96, 22)
 	button:SetPoint("RIGHT", ClassTrainerTrainButton, "LEFT", -4, 0)
 	button:SetText("Train all")
-	button:SetScript("OnClick", TrainAll)
+	StaticPopupDialogs["ZEPHYR_TRAIN_ALL"] = {
+		text = "Train %s skills for %s?",
+		button1 = YES,
+		button2 = NO,
+		OnAccept = TrainAll,
+		timeout = 0,
+		whileDead = false,
+		hideOnEscape = true,
+		preferredIndex = 3,
+	}
+	button:SetScript("OnClick", function()
+		local count, total = TotalAffordable()
+		if count < 1 then
+			return
+		end
+		StaticPopup_Show("ZEPHYR_TRAIN_ALL", count, CoinString(total))
+	end)
 	ClassTrainerFrame.ZephyrTrainAll = button
 
 	local function Refresh()
