@@ -3,6 +3,9 @@ local _, ns = ...
 local Loot = {}
 ns.Loot = Loot
 
+local LOOT_TICK = 0.033
+local LOOT_SAFETY_DELAY = 2.5
+
 local SLOT_NONE = (Enum.LootSlotType and Enum.LootSlotType.None) or 0
 local SLOT_ITEM = (Enum.LootSlotType and Enum.LootSlotType.Item) or 1
 local SLOT_MONEY = (Enum.LootSlotType and Enum.LootSlotType.Money) or 2
@@ -12,6 +15,7 @@ local REAGENT_BAG = 5
 local KEYRING = Enum.BagIndex and Enum.BagIndex.Keyring
 
 local lootTicker
+local lootGeneration = 0
 
 local holder = CreateFrame("Frame")
 holder:SetToplevel(true)
@@ -42,7 +46,13 @@ local function ConfirmSoloSlot(slot)
 	ConfirmLootSlot(slot)
 end
 
+-- Invalidates a pending safety timer once loot closes or the frame is shown.
+local function TouchLootGeneration()
+	lootGeneration = lootGeneration + 1
+end
+
 local function ResetState()
+	TouchLootGeneration()
 	state.active = false
 	state.hidden = false
 	state.shown = false
@@ -54,26 +64,21 @@ local function ResetState()
 end
 
 local function ResetLootFrame()
-	if LootFrame then
+	TouchLootGeneration()
+	if LootFrame and UIParent then
 		LootFrame:SetParent(UIParent)
 	end
 	state.hidden = false
-end
-
-local function HideLootFrame()
-	if not LootFrame then
-		return
-	end
-	LootFrame:SetParent(holder)
-	state.hidden = true
-	state.shown = false
 end
 
 local function ShowLootFrame()
 	if not LootFrame then
 		return
 	end
-	LootFrame:SetParent(UIParent)
+	TouchLootGeneration()
+	if UIParent then
+		LootFrame:SetParent(UIParent)
+	end
 	LootFrame:SetFrameStrata("HIGH")
 	LootFrame:Show()
 	state.hidden = false
@@ -116,6 +121,10 @@ local function SnapshotBags()
 		keyringFree = 0,
 	}
 
+	if not C_Container or not C_Container.GetContainerNumSlots or not C_Container.GetContainerNumFreeSlots then
+		return snap
+	end
+
 	local lastBag = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
 	for bag = 0, lastBag do
 		local numSlots = C_Container.GetContainerNumSlots(bag) or 0
@@ -131,12 +140,17 @@ local function SnapshotBags()
 			snap.familyFree[bagFamily] = (snap.familyFree[bagFamily] or 0) + free
 		end
 
-		for slot = 1, numSlots do
-			local info = C_Container.GetContainerItemInfo(bag, slot)
-			if info and info.itemID and info.stackCount then
-				local maxStack = select(8, C_Item.GetItemInfo(info.hyperlink or info.itemID))
-				if maxStack and maxStack > 1 and info.stackCount < maxStack then
-					snap.stackSpace[info.itemID] = (snap.stackSpace[info.itemID] or 0) + (maxStack - info.stackCount)
+		if C_Container.GetContainerItemInfo then
+			for slot = 1, numSlots do
+				local info = C_Container.GetContainerItemInfo(bag, slot)
+				if info and info.itemID and info.stackCount then
+					local maxStack
+					if C_Item and C_Item.GetItemInfo then
+						maxStack = select(8, C_Item.GetItemInfo(info.hyperlink or info.itemID))
+					end
+					if maxStack and maxStack > 1 and info.stackCount < maxStack then
+						snap.stackSpace[info.itemID] = (snap.stackSpace[info.itemID] or 0) + (maxStack - info.stackCount)
+					end
 				end
 			end
 		end
@@ -187,7 +201,10 @@ local function ItemFits(snap, itemLink, quantity)
 	end
 
 	local itemID = tonumber(itemLink:match("item:(%d+)"))
-	local stackMax, _, _, _, _, _, _, _, _, isCraftingReagent = select(8, C_Item.GetItemInfo(itemLink))
+	local stackMax, _, _, _, _, _, _, _, _, isCraftingReagent
+	if C_Item and C_Item.GetItemInfo then
+		stackMax, _, _, _, _, _, _, _, _, isCraftingReagent = select(8, C_Item.GetItemInfo(itemLink))
+	end
 	if not stackMax then
 		return true
 	end
@@ -206,7 +223,10 @@ local function ItemFits(snap, itemLink, quantity)
 	end
 
 	local slotsNeeded = math.ceil(remaining / stackMax)
-	local family = C_Item.GetItemFamily(itemLink)
+	local family
+	if C_Item and C_Item.GetItemFamily then
+		family = C_Item.GetItemFamily(itemLink)
+	end
 	if not ConsumeSlots(snap, slotsNeeded, family, isCraftingReagent) then
 		if itemID and stackSpace > 0 then
 			snap.stackSpace[itemID] = (snap.stackSpace[itemID] or 0) + math.min(stackSpace, quantity or 1)
@@ -225,6 +245,9 @@ local function ItemFits(snap, itemLink, quantity)
 end
 
 local function AnyIntendedRemaining()
+	if not LootSlotHasItem then
+		return true
+	end
 	for slot, intended in pairs(state.intended) do
 		if intended and LootSlotHasItem(slot) then
 			return true
@@ -234,6 +257,9 @@ local function AnyIntendedRemaining()
 end
 
 local function SlotIsLocked(slot)
+	if not LootSlotHasItem or not GetLootSlotInfo then
+		return false
+	end
 	if not LootSlotHasItem(slot) then
 		return false
 	end
@@ -241,6 +267,9 @@ local function SlotIsLocked(slot)
 end
 
 local function AnyLockedRemaining()
+	if not GetNumLootItems then
+		return false
+	end
 	local num = GetNumLootItems() or 0
 	for slot = 1, num do
 		if SlotIsLocked(slot) then
@@ -251,6 +280,9 @@ local function AnyLockedRemaining()
 end
 
 local function AnyLeftover()
+	if not GetNumLootItems or not LootSlotHasItem then
+		return true
+	end
 	local num = GetNumLootItems() or 0
 	for slot = 1, num do
 		if LootSlotHasItem(slot) and not state.intended[slot] then
@@ -260,13 +292,51 @@ local function AnyLeftover()
 	return false
 end
 
+local function ScheduleLootSafety()
+	TouchLootGeneration()
+	local generation = lootGeneration
+	if not C_Timer or not C_Timer.After then
+		return
+	end
+	C_Timer.After(LOOT_SAFETY_DELAY, function()
+		if generation ~= lootGeneration then
+			return
+		end
+		if not state.active then
+			return
+		end
+		if not GetNumLootItems then
+			return
+		end
+		local count = GetNumLootItems() or 0
+		if count <= 0 then
+			return
+		end
+		if AnyLeftover() then
+			ShowLootFrame()
+		end
+	end)
+end
+
+local function HideLootFrame()
+	if not LootFrame then
+		return
+	end
+	LootFrame:SetParent(holder)
+	state.hidden = true
+	state.shown = false
+	ScheduleLootSafety()
+end
+
 local function FinishPass(skippedNoSpace)
 	if skippedNoSpace or AnyLockedRemaining() or AnyLeftover() then
 		ShowLootFrame()
 		return
 	end
 	if not AnyIntendedRemaining() then
-		CloseLoot()
+		if CloseLoot then
+			CloseLoot()
+		end
 	end
 end
 
@@ -324,14 +394,26 @@ local function LootOneSlot(slot, takeItems)
 	return true
 end
 
+local function LootApisReady()
+	if GetNumLootItems and GetLootSlotType and GetLootSlotInfo and GetLootSlotLink and LootSlot and LootSlotHasItem then
+		return true
+	end
+	return false
+end
+
 local function ProcessLoot()
 	if not ns.enabled.loot then
 		return
 	end
 
+	if not LootApisReady() then
+		ShowLootFrame()
+		return
+	end
+
 	local numItems = GetNumLootItems()
 	if numItems == 0 then
-		if state.hidden then
+		if state.hidden and CloseLoot then
 			CloseLoot()
 		end
 		return
@@ -347,7 +429,11 @@ local function ProcessLoot()
 	ns:Debug("autoloot " .. (takeItems and "unlocked" or "coin+quest") .. " slots=" .. numItems)
 
 	StopLootTicker()
-	lootTicker = C_Timer.NewTicker(0.033, function()
+	if not C_Timer or not C_Timer.NewTicker then
+		ShowLootFrame()
+		return
+	end
+	lootTicker = C_Timer.NewTicker(LOOT_TICK, function()
 		if not state.active then
 			StopLootTicker()
 			return
@@ -380,9 +466,11 @@ function Loot:OnLootReady(autoLoot)
 		HideLootFrame()
 	end
 
-	if IsFishingLoot() and not state.fishingPlayed then
+	if IsFishingLoot and IsFishingLoot() and not state.fishingPlayed then
 		state.fishingPlayed = true
-		PlaySound(SOUNDKIT.FISHING_REEL_IN, "master")
+		if PlaySound and SOUNDKIT and SOUNDKIT.FISHING_REEL_IN then
+			PlaySound(SOUNDKIT.FISHING_REEL_IN, "master")
+		end
 	end
 
 	ProcessLoot()
@@ -393,6 +481,10 @@ function Loot:OnSlotChanged(slot)
 		return
 	end
 	if ns:HoldSkip() then
+		ShowLootFrame()
+		return
+	end
+	if not LootApisReady() then
 		ShowLootFrame()
 		return
 	end
@@ -412,7 +504,9 @@ function Loot:OnSlotChanged(slot)
 		return
 	end
 	if not AnyIntendedRemaining() then
-		CloseLoot()
+		if CloseLoot then
+			CloseLoot()
+		end
 	end
 end
 
