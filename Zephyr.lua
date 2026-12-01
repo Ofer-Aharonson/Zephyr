@@ -1,6 +1,8 @@
 local addonName, ns = ...
 
-ns.VERSION = "1.1.1"
+local version = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addonName, "Version")
+if not version or version == "" or version:find("^@") then version = "dev" end
+ns.VERSION = version
 ns.DB_VERSION = 4
 
 local defaults = {
@@ -17,13 +19,8 @@ local defaults = {
 		restock = { enabled = true, items = {} },
 	},
 	mail = { enabled = true },
-	quest = { enabled = true, accept = false },
+	quest = { enabled = true },
 	gossip = { enabled = true },
-	life = {
-		releasePvP = true,
-		acceptRes = true,
-		skipCombatRes = true,
-	},
 	cinematic = { enabled = false },
 	stand = { enabled = true },
 	delete = { enabled = true },
@@ -57,10 +54,6 @@ end
 
 function ns:HoldSkip()
 	return IsShiftKeyDown()
-end
-
-function ns:Waits()
-	return ns:HoldSkip()
 end
 
 function ns:ItemIDFromArg(arg)
@@ -151,29 +144,15 @@ local function MigrateDB(db)
 		db.mail = db.mail or { enabled = true }
 		db.quest = db.quest or { enabled = true }
 		db.gossip = db.gossip or { enabled = true }
-		db.life = db.life or { releasePvP = true, acceptRes = true, skipCombatRes = true }
-		db.cinematic = db.cinematic or { enabled = true }
+		db.cinematic = db.cinematic or { enabled = false }
 		db.stand = db.stand or { enabled = true }
 		db.delete = db.delete or { enabled = true }
 	end
 	if version < 4 then
 		db.quest = db.quest or {}
-		db.quest.accept = false
+		db.quest.accept = nil
 	end
 	db.dbVersion = ns.DB_VERSION
-end
-
-function ns:IsHardcore()
-	if not C_GameRules then
-		return false
-	end
-	if C_GameRules.IsHardcoreActive and C_GameRules.IsHardcoreActive() then
-		return true
-	end
-	if C_GameRules.IsGameRuleActive and Enum and Enum.GameRule and Enum.GameRule.HardcoreRuleset then
-		return C_GameRules.IsGameRuleActive(Enum.GameRule.HardcoreRuleset) and true or false
-	end
-	return false
 end
 
 local characterKey
@@ -638,9 +617,6 @@ loader:SetScript("OnEvent", function(_, event, name)
 		end
 		if ns.Quest then
 			ns.Quest:Start()
-		end
-		if ns.Life then
-			ns.Life:Start()
 		end
 		if ns.Cinematic then
 			ns.Cinematic:Start()

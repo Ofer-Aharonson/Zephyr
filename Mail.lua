@@ -25,7 +25,7 @@ local function RememberTake(key)
 end
 
 local function ProcessInbox()
-	if not open or halted or not ns.db.mail.enabled or ns:Waits() then
+	if not open or halted or not ns.db.mail.enabled or ns:HoldSkip() then
 		return
 	end
 

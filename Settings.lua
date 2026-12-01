@@ -7,7 +7,6 @@ local NAME_WIDTH = 168
 local ROW_HEIGHT = 30
 local INK = { 0.22, 0.12, 0.05 }
 local INK_SOFT = { 0.40, 0.26, 0.13 }
-local SAVE_NOTE = "SavedVariables not loading after a reload was reported as a beta issue.\nThe live client must be checked before we can say whether it is resolved. Verify that your settings survive /reload and a full game restart."
 
 local panel
 local child
@@ -585,7 +584,7 @@ local function LayoutRestock()
 	for i = 1, #restockAnchor.rows do
 		restockAnchor.rows[i]:Hide()
 	end
-	local y = -78
+	local y = -8
 	if not restockAnchor.bagLabel then
 		restockAnchor.bagLabel = restockAnchor:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 		restockAnchor.bagLabel:SetText("In your bags")
@@ -743,7 +742,7 @@ local function LayoutProfiles()
 	local anchor = profilesCanvas.anchor
 	anchor.current:SetText("This character uses " .. ns:CurrentProfile() .. ".")
 	local names = ns:ProfileNames()
-	local y = -230
+	local y = -160
 	for i = 1, #names do
 		local row = anchor.rows[i]
 		if not row then
@@ -821,22 +820,6 @@ function SettingsUI:Start()
 	listsAnchor:SetHeight(40)
 	listsAnchor.headers = {}
 	listsAnchor.bagButtons = {}
-	local banner = CreateFrame("Frame", nil, listsAnchor)
-	banner:SetPoint("TOPLEFT", 8, -4)
-	banner:SetPoint("RIGHT", -8, 0)
-	banner:SetHeight(70)
-	local wash = banner:CreateTexture(nil, "BACKGROUND")
-	wash:SetAllPoints()
-	wash:SetColorTexture(0.55, 0.28, 0.08, 0.22)
-	local bannerText = banner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-	bannerText:SetPoint("TOPLEFT", 8, -8)
-	bannerText:SetWidth(460)
-	bannerText:SetJustifyH("LEFT")
-	bannerText:SetJustifyV("TOP")
-	bannerText:SetWordWrap(true)
-	bannerText:SetText(SAVE_NOTE)
-	Ink(bannerText, INK)
-	listsAnchor.banner = banner
 	listsAnchor.hint = listsAnchor:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	listsAnchor.hint:SetJustifyH("LEFT")
 	listsAnchor.hint:SetWordWrap(true)
@@ -928,23 +911,8 @@ function SettingsUI:Start()
 	restockAnchor:SetPoint("RIGHT", -8, 0)
 	restockAnchor:SetHeight(80)
 	restockAnchor:Hide()
-	local banner = CreateFrame("Frame", nil, restockAnchor)
-	banner:SetPoint("TOPLEFT", 8, -4)
-	banner:SetPoint("RIGHT", -8, 0)
-	banner:SetHeight(70)
-	local wash = banner:CreateTexture(nil, "BACKGROUND")
-	wash:SetAllPoints()
-	wash:SetColorTexture(0.55, 0.28, 0.08, 0.22)
-	local bannerText = banner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-	bannerText:SetPoint("TOPLEFT", 8, -8)
-	bannerText:SetWidth(460)
-	bannerText:SetJustifyH("LEFT")
-	bannerText:SetJustifyV("TOP")
-	bannerText:SetWordWrap(true)
-	bannerText:SetText(SAVE_NOTE)
-	Ink(bannerText, INK)
 	restockAnchor.hint = restockAnchor:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-	restockAnchor.hint:SetPoint("TOPLEFT", 8, -62)
+	restockAnchor.hint:SetPoint("TOPLEFT", 8, -8)
 	restockAnchor.hint:SetPoint("RIGHT", -12, 0)
 	restockAnchor.hint:SetJustifyH("LEFT")
 	restockAnchor.hint:SetText("Click an item from your bags. The number is how many you want to hold. Right-click a line to remove it.")
@@ -953,7 +921,7 @@ function SettingsUI:Start()
 	restockAnchor.bagButtons = {}
 	local addBox = CreateFrame("EditBox", nil, restockAnchor, "InputBoxTemplate")
 	addBox:SetSize(180, 20)
-	addBox:SetPoint("TOPLEFT", 16, -86)
+	addBox:SetPoint("TOPLEFT", 16, -16)
 	addBox:SetAutoFocus(false)
 	addBox:SetMaxLetters(80)
 	local addCount = CreateFrame("EditBox", nil, restockAnchor, "InputBoxTemplate")
@@ -1071,30 +1039,15 @@ function SettingsUI:Start()
 	profilesAnchor:SetHeight(160)
 	profilesAnchor.rows = {}
 	profilesCanvas.anchor = profilesAnchor
-	local profileBanner = CreateFrame("Frame", nil, profilesAnchor)
-	profileBanner:SetPoint("TOPLEFT", 8, -4)
-	profileBanner:SetPoint("RIGHT", -8, 0)
-	profileBanner:SetHeight(70)
-	local profileWash = profileBanner:CreateTexture(nil, "BACKGROUND")
-	profileWash:SetAllPoints()
-	profileWash:SetColorTexture(0.55, 0.28, 0.08, 0.22)
-	local profileBannerText = profileBanner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-	profileBannerText:SetPoint("TOPLEFT", 8, -8)
-	profileBannerText:SetWidth(460)
-	profileBannerText:SetJustifyH("LEFT")
-	profileBannerText:SetJustifyV("TOP")
-	profileBannerText:SetWordWrap(true)
-	profileBannerText:SetText(SAVE_NOTE)
-	Ink(profileBannerText, INK)
 	local currentLine = profilesAnchor:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-	currentLine:SetPoint("TOPLEFT", 8, -80)
+	currentLine:SetPoint("TOPLEFT", 8, -10)
 	currentLine:SetPoint("RIGHT", -12, 0)
 	currentLine:SetJustifyH("LEFT")
 	Ink(currentLine, INK)
 	profilesAnchor.current = currentLine
 	local profileBox = CreateFrame("EditBox", nil, profilesAnchor, "InputBoxTemplate")
 	profileBox:SetSize(180, 20)
-	profileBox:SetPoint("TOPLEFT", 16, -102)
+	profileBox:SetPoint("TOPLEFT", 16, -32)
 	profileBox:SetAutoFocus(false)
 	profileBox:SetMaxLetters(50)
 	profilesAnchor.box = profileBox
@@ -1104,7 +1057,7 @@ function SettingsUI:Start()
 	local function ProfileButton(text, x, click)
 		local button = CreateFrame("Button", nil, profilesAnchor, "UIPanelButtonTemplate")
 		button:SetSize(64, 22)
-		button:SetPoint("TOPLEFT", 16 + x, -128)
+		button:SetPoint("TOPLEFT", 16 + x, -58)
 		button:SetText(text)
 		button:SetScript("OnClick", click)
 		return button
@@ -1172,24 +1125,6 @@ function SettingsUI:Start()
 			else
 				local frame = MakeCanvas(false)
 				local rowY = -12
-				if spec.name == "Repair" then
-					local repairBanner = CreateFrame("Frame", nil, frame.inner)
-					repairBanner:SetPoint("TOPLEFT", 8, -4)
-					repairBanner:SetPoint("RIGHT", -8, 0)
-					repairBanner:SetHeight(70)
-					local repairWash = repairBanner:CreateTexture(nil, "BACKGROUND")
-					repairWash:SetAllPoints()
-					repairWash:SetColorTexture(0.55, 0.28, 0.08, 0.22)
-					local repairBannerText = repairBanner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-					repairBannerText:SetPoint("TOPLEFT", 8, -8)
-					repairBannerText:SetWidth(460)
-					repairBannerText:SetJustifyH("LEFT")
-					repairBannerText:SetJustifyV("TOP")
-					repairBannerText:SetWordWrap(true)
-					repairBannerText:SetText(SAVE_NOTE)
-					Ink(repairBannerText, INK)
-					rowY = -82
-				end
 				local nextY = rowY - AddRow(frame.inner, spec, rowY)
 				if spec.name == "Repair" and repairRow then
 					repairRow:SetParent(frame.inner)
@@ -1204,14 +1139,8 @@ function SettingsUI:Start()
 			end
 		end
 	end
-	if listsAnchor.banner then
-		listsAnchor.banner:SetParent(listsCanvas.inner)
-		listsAnchor.banner:ClearAllPoints()
-		listsAnchor.banner:SetPoint("TOPLEFT", 8, -4)
-		listsAnchor.banner:SetPoint("RIGHT", listsCanvas.inner, "RIGHT", -8, 0)
-	end
 	if markSpec then
-		local markY = -82
+		local markY = -12
 		local nextY = markY - AddRow(listsCanvas.inner, markSpec, markY)
 		listsAnchor:ClearAllPoints()
 		listsAnchor:SetPoint("TOPLEFT", 0, nextY - 8)
@@ -1252,7 +1181,7 @@ function SettingsUI:Start()
 	AboutLine("Website", "curseforge.com/wow/addons/zephyr")
 	local changesHeader = aboutCanvas.inner:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 	changesHeader:SetPoint("TOPLEFT", 16, aboutY - 16)
-	changesHeader:SetText("1.1.1")
+	changesHeader:SetText("About")
 	local changes = aboutCanvas.inner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	changes:SetPoint("TOPLEFT", changesHeader, "BOTTOMLEFT", 0, -8)
 	changes:SetPoint("RIGHT", -16, 0)
@@ -1260,60 +1189,13 @@ function SettingsUI:Start()
 	changes:SetJustifyV("TOP")
 	changes:SetWordWrap(true)
 	changes:SetText(table.concat({
-		"Please read the known issue at the bottom. It is important.",
+		"Zephyr takes the obvious click and leaves the real choices up.",
 		"",
-		"Quests",
-		"Finished quests turn in, including a single reward. That was the main idea that drove this addon to exist.",
-		"New quests stay up and party-shared quests stay up. Otherwise it will break the group play immersion.",
-		"A turn-in that costs gold stays up. Otherwise, it will eat your last copper.",
-		"Zephyr opens no further quest on that person after a gold turn-in. To protect you.",
-		"",
-		"Gossip",
-		"A lone vendor, binder, flight master, trainer, bank, or inn is opened. Zoom Zoom.",
-		"A story line stays up. Do you want me to destroy your Forever immersion?",
-		"A flight master opens the map and does not pick a destination. I can't read your mind dude.",
-		"",
-		"Loot",
-		"Coin, quest items, and free loot that fits are taken. Loot that Gnoll faster!",
-		"A locked roll stays up. I just can't steal that Robe of Arugal, nor would the game allow me.",
-		"In a group, unlocked loot that fits is taken.",
-		"Master loot and round robin stay on screen. Again, the game won't allow it.",
-		"A full bag still takes coin and quest items, then stops. I still want that silver.",
-		"",
-		"Vendors",
-		"Poor junk is sold. That poor junk.",
-		"A poor item you marked to keep is not sold with it. Kinda the point.",
-		"Repair uses your own coin, including at a camp merchant. But it does it quicker!",
-		"Repair runs when the average of your worn gear is below the percent you set. Average across your gear, not per item!",
-		"A broken piece is mended if you can pay the bill. This way, your boots can still protect your feet, when you forget it is red.",
-		"Restock buys, in one purchase, the amount you are still short. Better keep a nice stack of Simple Wood for camps.",
-		"",
-		"Mail",
-		"Gold and attachments are taken. Now you can go back to the Auction House faster!",
-		"COD mail is left alone. Again, do you love your last copper? I do.",
-		"An attachment that does not fit is not tried again. Prevents loops in the system.",
-		"",
-		"Camp, stand, and dismount",
-		"Welcoming Campfire keeps you seated if you try to attack. This annoyed me a lot in Redridge, so I decided to put that in!",
-		"Loot, a flight, or an interact that the game refused still stands you. I can't stop the game from actually playing.",
-		"",
-		"Other",
-		"Zephyr does not release a corpse. Maybe you want a ress?",
-		"Zephyr does not accept a resurrection, summon, duel, trade, or party invite. I want to limit how much you actually want the game to be automatic, and this is not it.",
-		"Train all sits beside Train. Top to bottom, trains your skills instead of clicking train 30 times.",
-		"Train all buys what you can afford when you press it. It will spend your money, be ready.",
-		"A gold confirm stays up. I gotta keep some safeguard.",
-		"Skip cinematics starts off for a new character. Because I heard the phrase, \"The last day dawns on the Kingdom of Ascalon\" enough times.",
-		"",
-		"Settings",
-		"The plus icon opens one page per feature: Loot, Sell, Repair, Mail, Quests, Gossip, Cinematics, Stand, Delete, Debug, Restock, Lists, and Profiles. This looks messy, but it gives me a way to implement more features in the future.",
-		"",
-		"Known issue",
-		"SavedVariables not loading after a reload was reported as a beta issue. The live client must be checked before we can say whether it is resolved. Verify that your settings survive /reload and a full game restart.",
+		"Full changelog and the latest version: curseforge.com/wow/addons/zephyr",
 	}, "\n"))
 	Ink(changes, INK)
-	changes:SetHeight(1100)
-	aboutCanvas.inner:SetHeight(1280)
+	changes:SetHeight(60)
+	aboutCanvas.inner:SetHeight(260)
 
 	listsAnchor:Show()
 	restockAnchor:Show()

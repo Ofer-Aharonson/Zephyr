@@ -55,7 +55,7 @@ function Stand:Start()
 	local frame = CreateFrame("Frame")
 	frame:RegisterEvent("UI_ERROR_MESSAGE")
 	frame:SetScript("OnEvent", function(_, _, _, message)
-		if not ns.db.stand.enabled or ns:Waits() then
+		if not ns.db.stand.enabled or ns:HoldSkip() then
 			return
 		end
 		if Matches(mountErrors, message) then

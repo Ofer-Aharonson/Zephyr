@@ -1,6 +1,12 @@
-# Zephyr Changelog - 1.1.1 - Release
+# Zephyr Changelog
 
-Please read the known issue at the bottom too. It is important.
+## Unreleased
+
+- Saved settings are confirmed working on the live Forever client. The beta warning is gone from the settings pages.
+- The About page is shorter. The version shown there now comes from the addon file.
+- Removed leftover code from the beta.
+
+# 1.1.1 - Release
 
 ## Quests
 
@@ -55,7 +61,3 @@ Please read the known issue at the bottom too. It is important.
 ## Settings
 
 - The plus icon opens one page per feature: Loot, Sell, Repair, Mail, Quests, Gossip, Cinematics, Stand, Delete, Debug, Restock, Lists, and Profiles. This looks messy, but it gives me a way to implement more features in the future.
-
-## Known issue
-
-WoW Forever beta does not load saved settings after a reload. Repair, Restock, Lists, and Profiles say so on the page. They work for the current session only.

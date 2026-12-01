@@ -370,7 +370,7 @@ function Loot:OnLootReady(autoLoot)
 		return
 	end
 
-	if ns:Waits() or not ShouldAutoloot(autoLoot) then
+	if ns:HoldSkip() or not ShouldAutoloot(autoLoot) then
 		ResetLootFrame()
 		return
 	end
@@ -392,7 +392,7 @@ function Loot:OnSlotChanged(slot)
 	if not ns.enabled.loot or not state.active then
 		return
 	end
-	if ns:Waits() then
+	if ns:HoldSkip() then
 		ShowLootFrame()
 		return
 	end

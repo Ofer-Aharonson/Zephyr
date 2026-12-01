@@ -4,8 +4,7 @@ Quality-of-life clicks for World of Warcraft: Forever. Zephyr takes the click yo
 
 Most options start on.
 
-The published code was last tested on Classic Beta (`Interface 16001`). Verification
-on the live World of Warcraft: Forever client is still needed.
+Tested on the live World of Warcraft: Forever client (`Interface 16001`).
 
 ## Features
 
@@ -87,12 +86,6 @@ Commands
 - `/zephyr unkeep [link or id]`
 - `/zephyr sellitem [link or id]`
 - `/zephyr unsell [link or id]`
-
-Known issue
-
-SavedVariables not loading after a reload was reported as a beta issue. The live client
-must be checked before we can say whether it is resolved. Verify that your settings
-survive both `/reload` and a full game restart.
 
 ## License
 

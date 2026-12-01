@@ -2,7 +2,7 @@
 ## Title: Zephyr
 ## Notes: Fast loot, vendors, mail, quests, and other obvious-click QoL.
 ## Author: Ofer Aharonson
-## Version: 1.1.1
+## Version: @project-version@
 ## DefaultState: enabled
 ## IconTexture: Interface\AddOns\Zephyr\Media\icon
 ## SavedVariables: ZephyrProfilesDB
@@ -18,7 +18,6 @@ Vendor.lua
 Marks.lua
 Mail.lua
 Quest.lua
-Life.lua
 Trainer.lua
 Cinematic.lua
 Stand.lua

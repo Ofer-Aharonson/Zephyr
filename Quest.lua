@@ -159,7 +159,7 @@ local function SelectSingleGossip()
 end
 
 local function OnGossip()
-	if ns:Waits() then
+	if ns:HoldSkip() then
 		return
 	end
 	if goldStop then
@@ -173,7 +173,7 @@ local function OnGossip()
 end
 
 local function OnGreeting()
-	if not ns.db.quest.enabled or ns:Waits() or goldStop then
+	if not ns.db.quest.enabled or ns:HoldSkip() or goldStop then
 		return
 	end
 	for i = 1, GetNumActiveQuests() do
@@ -195,7 +195,7 @@ local function OnConfirm()
 end
 
 local function OnProgress()
-	if not ns.db.quest.enabled or ns:Waits() then
+	if not ns.db.quest.enabled or ns:HoldSkip() then
 		return
 	end
 	if QuestWantsGold() then
@@ -210,7 +210,7 @@ local function OnProgress()
 end
 
 local function OnComplete()
-	if not ns.db.quest.enabled or ns:Waits() then
+	if not ns.db.quest.enabled or ns:HoldSkip() then
 		return
 	end
 	if QuestWantsGold() then

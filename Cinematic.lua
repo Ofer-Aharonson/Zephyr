@@ -4,7 +4,7 @@ local Cinematic = {}
 ns.Cinematic = Cinematic
 
 local function SkipCinematic()
-	if not ns.db.cinematic.enabled or ns:Waits() then
+	if not ns.db.cinematic.enabled or ns:HoldSkip() then
 		return
 	end
 	if CinematicFrame and CinematicFrame.isRealCinematic then
@@ -19,7 +19,7 @@ local function SkipCinematic()
 end
 
 local function SkipMovie()
-	if not ns.db.cinematic.enabled or ns:Waits() then
+	if not ns.db.cinematic.enabled or ns:HoldSkip() then
 		return
 	end
 	if MovieFrame then
@@ -29,7 +29,7 @@ local function SkipMovie()
 end
 
 local function HideTalkingHead(frame)
-	if not ns.db.cinematic.enabled or ns:Waits() then
+	if not ns.db.cinematic.enabled or ns:HoldSkip() then
 		return
 	end
 	if frame and frame.Hide then

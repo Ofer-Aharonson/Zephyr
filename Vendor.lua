@@ -410,7 +410,7 @@ local function StartVendorPass()
 	if not merchantOpen then
 		return
 	end
-	if ns:Waits() then
+	if ns:HoldSkip() then
 		ns:Debug("vendor pass skipped: waiting")
 		return
 	end
