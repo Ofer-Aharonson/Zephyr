@@ -1,5 +1,17 @@
 local _, ns = ...
 
+local function DebugText()
+	local lines = ns:DebugReport()
+	if type(lines) ~= "table" then
+		return nil
+	end
+	local parts = {}
+	for i = 1, #lines do
+		parts[#parts + 1] = tostring(lines[i])
+	end
+	return table.concat(parts, "\n")
+end
+
 local function Build(canvas)
 	local inner = canvas.inner
 
@@ -53,6 +65,22 @@ local function Build(canvas)
 	ns.UI.Ink(body, "ink")
 	canvas.aboutBody = body
 	canvas.aboutY = y
+
+	local debugButton = ns.UI.Button(inner, "Copy debug info", 160)
+	debugButton:SetPoint("TOPLEFT", body, "BOTTOMLEFT", 0, -12)
+	debugButton:SetScript("OnClick", function()
+		if type(ns.DebugReport) ~= "function" then
+			ns:Print("Debug info is not available.")
+			return
+		end
+		local text = DebugText()
+		if not text then
+			ns:Print("Debug info is not available.")
+			return
+		end
+		ns.UI.TextPopup("Debug info", text, { editable = false })
+	end)
+	canvas.debugButton = debugButton
 end
 
 local function Refresh(canvas)
@@ -65,7 +93,7 @@ local function Refresh(canvas)
 		bodyHeight = 48
 	end
 	local y = canvas.aboutY or -142
-	canvas.inner:SetHeight(-(y - 16) + 28 + bodyHeight + 24)
+	canvas.inner:SetHeight(-(y - 16) + 28 + bodyHeight + 12 + 22 + 24)
 end
 
 ns.Settings:AddPage({

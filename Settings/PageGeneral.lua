@@ -17,6 +17,37 @@ local function SetStyle(style)
 	ns.Settings:Refresh()
 end
 
+local function OutputChoices()
+	return {
+		{ key = "chat", text = "Chat" },
+		{ key = "float", text = "Floating text" },
+		{ key = "off", text = "Off" },
+	}
+end
+
+local function OutputValue(key)
+	local output = (ns.db and ns.db.output) or {}
+	local value = output[key]
+	if value == "chat" or value == "float" or value == "off" then
+		return value
+	end
+	return "chat"
+end
+
+local function OutputDropSpec(key)
+	return {
+		items = OutputChoices,
+		empty = "Chat",
+		onSelect = function(value)
+			if type(ns.db.output) ~= "table" then
+				ns.db.output = {}
+			end
+			ns.db.output[key] = value
+			ns:OnOptionsChanged()
+		end,
+	}
+end
+
 local function AddCheck(parent, spec, y, rows)
 	local height, row = ns.UI.CheckRow(parent, spec, y)
 	rows[#rows + 1] = row
@@ -145,6 +176,46 @@ local function Build(canvas)
 	canvas.plainButton = plain
 	y = y - 22
 
+	y = y - 12
+	y = y - ns.UI.Header(inner, "Chat messages", y)
+	y = y - 6
+
+	canvas.outputDrops = {}
+	local outputRows = {
+		{ key = "sell", label = "Selling" },
+		{ key = "repair", label = "Repairs" },
+		{ key = "restock", label = "Restocking" },
+		{ key = "mail", label = "Mail" },
+		{ key = "info", label = "Other" },
+	}
+	for i = 1, #outputRows do
+		local choice = outputRows[i]
+		local key = choice.key
+		local label = inner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+		label:SetPoint("TOPLEFT", 8, y)
+		label:SetWidth(110)
+		label:SetJustifyH("LEFT")
+		label:SetText(choice.label)
+		ns.UI.Ink(label, "ink")
+		local drop = ns.UI.Dropdown(inner, 150, OutputDropSpec(key))
+		drop:SetPoint("TOPLEFT", 124, y + 2)
+		canvas.outputDrops[#canvas.outputDrops + 1] = { key = key, drop = drop }
+		y = y - 28
+	end
+
+	y = y - 8
+	y = y - ns.UI.Header(inner, "Quick panel", y)
+	y = y - 6
+	local quick = ns.UI.Button(inner, "Open quick panel", 160)
+	quick:SetPoint("TOPLEFT", 8, y)
+	quick:SetScript("OnClick", function()
+		if ns.QuickPanel and type(ns.QuickPanel.Toggle) == "function" then
+			ns.QuickPanel:Toggle()
+		end
+	end)
+	canvas.quickButton = quick
+	y = y - 28
+
 	inner:SetHeight(-y + 16)
 end
 
@@ -154,15 +225,29 @@ local function Refresh(canvas)
 			canvas.rows[i]:Sync()
 		end
 	end
-	if not canvas.parchmentButton then
-		return
+	if canvas.parchmentButton then
+		if StyleName() == "plain" then
+			canvas.parchmentButton:SetText("Parchment")
+			canvas.plainButton:SetText("Plain (current)")
+		else
+			canvas.parchmentButton:SetText("Parchment (current)")
+			canvas.plainButton:SetText("Plain")
+		end
 	end
-	if StyleName() == "plain" then
-		canvas.parchmentButton:SetText("Parchment")
-		canvas.plainButton:SetText("Plain (current)")
-	else
-		canvas.parchmentButton:SetText("Parchment (current)")
-		canvas.plainButton:SetText("Plain")
+	if canvas.outputDrops and ns.db then
+		for i = 1, #canvas.outputDrops do
+			local entry = canvas.outputDrops[i]
+			entry.drop:SetValue(OutputValue(entry.key))
+		end
+	end
+	if canvas.quickButton then
+		if ns.QuickPanel and type(ns.QuickPanel.Toggle) == "function" then
+			canvas.quickButton:Show()
+			canvas.quickButton:Enable()
+		else
+			canvas.quickButton:Hide()
+			canvas.quickButton:Disable()
+		end
 	end
 end
 

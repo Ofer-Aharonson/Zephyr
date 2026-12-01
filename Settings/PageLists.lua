@@ -2,6 +2,10 @@ local _, ns = ...
 
 local TIP_R, TIP_G, TIP_B = 0.40, 0.26, 0.13
 local ICON, GAP, PER_ROW = 36, 6, 8
+local KEEP_TINT = { 0.45, 0.7, 0.35 }
+local SELL_TINT = { 0.8, 0.6, 0.15 }
+
+local pageReady = false
 
 local function MarkAndRefresh()
 	if ns.Marks then
@@ -10,7 +14,41 @@ local function MarkAndRefresh()
 	ns.Settings:Refresh()
 end
 
-local function TakeCursor(list)
+local function Lists()
+	if type(ns.db) ~= "table" then
+		return nil, nil
+	end
+	if type(ns.db.vendor) ~= "table" then
+		ns.db.vendor = {}
+	end
+	if type(ns.db.vendor.neverSell) ~= "table" then
+		ns.db.vendor.neverSell = {}
+	end
+	if type(ns.db.vendor.alwaysSell) ~= "table" then
+		ns.db.vendor.alwaysSell = {}
+	end
+	return ns.db.vendor.neverSell, ns.db.vendor.alwaysSell
+end
+
+local function MoveItem(itemID, toList, fromList)
+	if not itemID or not toList then
+		return false
+	end
+	if toList[itemID] then
+		return false
+	end
+	toList[itemID] = true
+	if fromList then
+		fromList[itemID] = nil
+	end
+	return true
+end
+
+local function TakeCursor(listName)
+	local keep, sell = Lists()
+	if not keep or not sell then
+		return false
+	end
 	local infoType, itemID, link = GetCursorInfo()
 	if infoType ~= "item" then
 		return false
@@ -19,19 +57,62 @@ local function TakeCursor(list)
 	if not itemID then
 		return false
 	end
-	list[itemID] = true
+	local list, other
+	if listName == "Sell" then
+		list, other = sell, keep
+	else
+		list, other = keep, sell
+	end
+	if MoveItem(itemID, list, other) then
+		MarkAndRefresh()
+	end
 	ClearCursor()
-	MarkAndRefresh()
 	return true
+end
+
+local function DropOnPage(anchor)
+	if not anchor then
+		return
+	end
+	local _, cursorY = GetCursorPosition()
+	local scale = anchor:GetEffectiveScale() or 1
+	local header = anchor.headings and anchor.headings.Sell
+	local boundary = 0
+	if header and header:GetTop() then
+		boundary = header:GetTop() * scale
+	end
+	if cursorY >= boundary then
+		TakeCursor("Keep")
+	else
+		TakeCursor("Sell")
+	end
 end
 
 local function SortedIDs(tbl)
 	local ids = {}
+	if type(tbl) ~= "table" then
+		return ids
+	end
 	for itemID in pairs(tbl) do
 		ids[#ids + 1] = itemID
 	end
 	table.sort(ids)
 	return ids
+end
+
+local function Matches(itemID, filter)
+	if not filter or filter == "" then
+		return true
+	end
+	local name = C_Item.GetItemInfo(itemID)
+	if type(name) ~= "string" then
+		name = ""
+	end
+	local haystack = string.lower(name .. " " .. tostring(itemID))
+	if haystack:find(filter, 1, true) then
+		return true
+	end
+	return false
 end
 
 local function EnsureBagButton(anchor, index)
@@ -57,8 +138,9 @@ local function EnsureBagButton(anchor, index)
 		else
 			GameTooltip:SetText(ns:ItemLabel(self.itemID))
 		end
-		local kept = ns.db.vendor.neverSell[self.itemID]
-		local sold = ns.db.vendor.alwaysSell[self.itemID]
+		local keep, sell = Lists()
+		local kept = keep and keep[self.itemID]
+		local sold = sell and sell[self.itemID]
 		if kept then
 			GameTooltip:AddLine("On Keep.", TIP_R, TIP_G, TIP_B)
 		elseif sold then
@@ -69,12 +151,19 @@ local function EnsureBagButton(anchor, index)
 		GameTooltip:Show()
 	end)
 	button:SetScript("OnClick", function(self, mouseButton)
-		local list = mouseButton == "RightButton" and ns.db.vendor.alwaysSell or ns.db.vendor.neverSell
-		if list[self.itemID] then
+		local keep, sell = Lists()
+		if not keep or not sell then
 			return
 		end
-		list[self.itemID] = true
-		MarkAndRefresh()
+		if mouseButton == "RightButton" then
+			if MoveItem(self.itemID, sell, keep) then
+				MarkAndRefresh()
+			end
+		else
+			if MoveItem(self.itemID, keep, sell) then
+				MarkAndRefresh()
+			end
+		end
 	end)
 	anchor.bagButtons[index] = button
 	return button
@@ -86,12 +175,30 @@ local function EnsureListRow(anchor, index)
 		return row
 	end
 	row = CreateFrame("Button", nil, anchor)
-	row:SetHeight(18)
+	row:SetHeight(22)
 	row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	row.icon = row:CreateTexture(nil, "ARTWORK")
+	row.icon:SetSize(16, 16)
+	row.icon:SetPoint("LEFT", 0, 0)
+	row.remove = ns.UI.Button(row, "x", 18)
+	row.remove:SetSize(18, 18)
+	row.remove:SetPoint("RIGHT", -2, 0)
 	row.text = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-	row.text:SetAllPoints()
 	row.text:SetJustifyH("LEFT")
 	row.text:SetWordWrap(false)
+	row.remove:SetScript("OnClick", function()
+		if not row.itemID or not row.list then
+			return
+		end
+		local itemID = row.itemID
+		local list = row.list
+		local listName = row.listName or "the list"
+		local label = row.itemLabel or ns:ItemLabel(itemID)
+		ns.UI.Confirm("Remove " .. label .. " from " .. listName .. "?", function()
+			list[itemID] = nil
+			MarkAndRefresh()
+		end)
+	end)
 	row:SetScript("OnLeave", function()
 		GameTooltip:Hide()
 	end)
@@ -110,11 +217,15 @@ local function EnsureListRow(anchor, index)
 		GameTooltip:Show()
 	end)
 	row:SetScript("OnClick", function(self, button)
-		if not self.itemID or not self.list then
+		if GetCursorInfo() == "item" then
+			if self.listName then
+				TakeCursor(self.listName)
+			else
+				DropOnPage(self:GetParent())
+			end
 			return
 		end
-		if GetCursorInfo() == "item" then
-			TakeCursor(self.list)
+		if not self.itemID or not self.list then
 			return
 		end
 		local _, link = C_Item.GetItemInfo(self.itemID)
@@ -138,67 +249,92 @@ local function EnsureListRow(anchor, index)
 	return row
 end
 
-local function ShowEmpty(row)
+local function ShowMessage(row, text)
 	row.itemID = nil
 	row.list = nil
 	row.listName = nil
 	row.itemLabel = nil
-	row.text:SetText("(empty)")
+	row.icon:Hide()
+	row.remove:Hide()
+	row.text:ClearAllPoints()
+	row.text:SetPoint("LEFT", 0, 0)
+	row.text:SetPoint("RIGHT", -8, 0)
+	row.text:SetText(text)
 	ns.UI.Ink(row.text, "soft")
 	row:Show()
 end
 
-local function ShowItemLink(row, itemID, list, listName)
+local function ShowItem(row, itemID, list, listName)
 	local label = ns:ItemLabel(itemID)
 	row.itemID = itemID
 	row.list = list
 	row.listName = listName
 	row.itemLabel = label
+	ns.UI.ItemIcon(row, itemID)
+	row.icon:Show()
+	row.remove:Show()
+	row.text:ClearAllPoints()
+	row.text:SetPoint("LEFT", row.icon, "RIGHT", 4, 0)
+	row.text:SetPoint("RIGHT", row.remove, "LEFT", -4, 0)
 	row.text:SetText(label)
 	ns.UI.Ink(row.text, "ink")
-	if C_Item.RequestLoadItemDataByID then
-		C_Item.RequestLoadItemDataByID(itemID)
-	end
 	row:Show()
 end
 
-local function PlaceHeading(anchor, title, y)
-	local header = anchor.headings[title]
+local function PlaceHeading(anchor, key, text, tint, y)
+	local header = anchor.headings[key]
 	if not header then
 		header = anchor:CreateFontString(nil, "ARTWORK", "GameFontNormal")
 		header:SetJustifyH("LEFT")
-		header:SetText(title)
-		ns.UI.Ink(header, "gold")
-		anchor.headings[title] = header
+		anchor.headings[key] = header
 	end
 	header:ClearAllPoints()
 	header:SetPoint("TOPLEFT", 8, y)
+	header:SetText(text)
+	ns.UI.Ink(header, "gold")
+	ns.UI.Tint(header, tint[1], tint[2], tint[3])
 	header:Show()
 	return header
 end
 
-local function FillList(anchor, title, list, y, index)
-	PlaceHeading(anchor, title, y)
+local function PlaceRow(anchor, row, y)
+	row:ClearAllPoints()
+	row:SetPoint("TOPLEFT", anchor, "TOPLEFT", 16, y)
+	row:SetPoint("TOPRIGHT", anchor, "TOPRIGHT", -8, y)
+end
+
+local function FillList(anchor, key, tint, list, y, index, filter)
+	local ids = SortedIDs(list)
+	PlaceHeading(anchor, key, key .. " (" .. #ids .. ")", tint, y)
 	y = y - 20
 
-	local ids = SortedIDs(list)
 	if #ids == 0 then
 		local row = EnsureListRow(anchor, index)
-		row:ClearAllPoints()
-		row:SetPoint("TOPLEFT", anchor, "TOPLEFT", 16, y)
-		row:SetPoint("TOPRIGHT", anchor, "TOPRIGHT", -12, y)
-		ShowEmpty(row)
-		return y - 18, index + 1
+		PlaceRow(anchor, row, y)
+		ShowMessage(row, "(empty)")
+		return y - 22, index + 1
 	end
 
+	local shown = 0
 	for i = 1, #ids do
+		local itemID = ids[i]
+		if C_Item.RequestLoadItemDataByID then
+			C_Item.RequestLoadItemDataByID(itemID)
+		end
+		if Matches(itemID, filter) then
+			local row = EnsureListRow(anchor, index)
+			PlaceRow(anchor, row, y)
+			ShowItem(row, itemID, list, key)
+			y = y - 22
+			index = index + 1
+			shown = shown + 1
+		end
+	end
+	if shown == 0 then
 		local row = EnsureListRow(anchor, index)
-		row:ClearAllPoints()
-		row:SetPoint("TOPLEFT", anchor, "TOPLEFT", 16, y)
-		row:SetPoint("TOPRIGHT", anchor, "TOPRIGHT", -12, y)
-		ShowItemLink(row, ids[i], list, title)
-		y = y - 18
-		index = index + 1
+		PlaceRow(anchor, row, y)
+		ShowMessage(row, "No matches")
+		return y - 22, index + 1
 	end
 	return y, index
 end
@@ -221,53 +357,59 @@ local function Refresh(canvas)
 	end
 	layingOut = true
 	local ok, err = pcall(function()
-	for i = 1, #anchor.listRows do
-		anchor.listRows[i]:Hide()
-	end
+		for i = 1, #anchor.listRows do
+			anchor.listRows[i]:Hide()
+		end
 
-	local y = -26
-	local bags = ns.UI.BagItems()
-	for i = 1, #bags do
-		local entry = bags[i]
-		local button = EnsureBagButton(anchor, i)
-		local column = (i - 1) % PER_ROW
-		local rowIndex = math.floor((i - 1) / PER_ROW)
-		button.itemID = entry.itemID
-		button.icon:SetTexture(entry.texture)
-		button.count:SetText(entry.count)
-		local kept = ns.db.vendor.neverSell[entry.itemID]
-		local sold = ns.db.vendor.alwaysSell[entry.itemID]
-		button.icon:SetDesaturated((kept or sold) and true or false)
-		button:ClearAllPoints()
-		button:SetPoint("TOPLEFT", 16 + column * (ICON + GAP), y - rowIndex * (ICON + GAP))
-		button:Show()
-	end
-	HideUnused(anchor.bagButtons, #bags)
-	if #bags > 0 then
-		y = y - math.ceil(#bags / PER_ROW) * (ICON + GAP)
-	end
+		local y = -26
+		local bags = ns.UI.BagItems()
+		local keep, sell = Lists()
+		for i = 1, #bags do
+			local entry = bags[i]
+			local button = EnsureBagButton(anchor, i)
+			local column = (i - 1) % PER_ROW
+			local rowIndex = math.floor((i - 1) / PER_ROW)
+			button.itemID = entry.itemID
+			button.icon:SetTexture(entry.texture)
+			button.count:SetText(entry.count)
+			local kept = keep and keep[entry.itemID]
+			local sold = sell and sell[entry.itemID]
+			button.icon:SetDesaturated((kept or sold) and true or false)
+			button:ClearAllPoints()
+			button:SetPoint("TOPLEFT", 16 + column * (ICON + GAP), y - rowIndex * (ICON + GAP))
+			button:Show()
+		end
+		HideUnused(anchor.bagButtons, #bags)
+		if #bags > 0 then
+			y = y - math.ceil(#bags / PER_ROW) * (ICON + GAP)
+		end
 
-	y = y - 8
-	anchor.hint:ClearAllPoints()
-	anchor.hint:SetPoint("TOPLEFT", 8, y)
-	anchor.hint:SetPoint("RIGHT", anchor, "RIGHT", -12, 0)
-	local hintHeight = anchor.hint:GetStringHeight()
-	if not hintHeight or hintHeight < 36 then
-		hintHeight = 36
-	end
-	y = y - hintHeight
+		y = y - 8
+		anchor.hint:ClearAllPoints()
+		anchor.hint:SetPoint("TOPLEFT", 8, y)
+		anchor.hint:SetPoint("RIGHT", anchor, "RIGHT", -12, 0)
+		local hintHeight = anchor.hint:GetStringHeight()
+		if not hintHeight or hintHeight < 36 then
+			hintHeight = 36
+		end
+		y = y - hintHeight
 
-	anchor.addBox:ClearAllPoints()
-	anchor.addBox:SetPoint("TOPLEFT", 16, y)
-	y = y - 28
+		anchor.addBox:ClearAllPoints()
+		anchor.addBox:SetPoint("TOPLEFT", 16, y)
+		y = y - 28
 
-	local index = 1
-	y, index = FillList(anchor, "Keep", ns.db.vendor.neverSell, y, index)
-	y = y - 10
-	y = FillList(anchor, "Sell", ns.db.vendor.alwaysSell, y, index)
+		anchor.search:ClearAllPoints()
+		anchor.search:SetPoint("TOPLEFT", 16, y)
+		y = y - 26
 
-	anchor:SetHeight(-y + 8)
-	canvas.inner:SetHeight(anchor:GetHeight() + 16)
+		local filter = anchor.filter or ""
+		local index = 1
+		y, index = FillList(anchor, "Keep", KEEP_TINT, keep or {}, y, index, filter)
+		y = y - 10
+		y = FillList(anchor, "Sell", SELL_TINT, sell or {}, y, index, filter)
+
+		anchor:SetHeight(-y + 8)
+		canvas.inner:SetHeight(anchor:GetHeight() + 16)
 	end)
 	layingOut = false
 	if not ok then
@@ -283,6 +425,7 @@ local function Build(canvas)
 	anchor.headings = {}
 	anchor.bagButtons = {}
 	anchor.listRows = {}
+	anchor.filter = ""
 	canvas.anchor = anchor
 
 	local bagLabel = anchor:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -295,14 +438,14 @@ local function Build(canvas)
 	local hint = anchor:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	hint:SetJustifyH("LEFT")
 	hint:SetWordWrap(true)
-	hint:SetText("Left-click a bag icon to keep it. Right-click a bag icon to sell it. Right-click a link to remove it.")
+	hint:SetText("Left-click a bag icon to keep it. Right-click a bag icon to sell it. That moves it off the other list. Right-click a line, or the x, to remove it.")
 	ns.UI.Ink(hint, "soft")
 	anchor.hint = hint
 
 	local addBox = CreateFrame("EditBox", nil, anchor, "InputBoxTemplate")
 	addBox:SetSize(180, 20)
 	addBox:SetAutoFocus(false)
-	addBox:SetMaxLetters(80)
+	addBox:SetMaxLetters(200)
 	anchor.addBox = addBox
 
 	local keepButton = ns.UI.Button(anchor, "Keep", 48)
@@ -310,38 +453,51 @@ local function Build(canvas)
 	local sellButton = ns.UI.Button(anchor, "Sell", 48)
 	sellButton:SetPoint("LEFT", keepButton, "RIGHT", 8, 0)
 
-	local function AddTyped(list)
-		local itemID = ns:ItemIDFromArg(addBox:GetText() or "")
-		if not itemID or list[itemID] then
+	local function AddTyped(listName)
+		local keep, sell = Lists()
+		if not keep or not sell then
 			return
 		end
-		list[itemID] = true
+		local itemID = ns:ItemIDFromArg(addBox:GetText() or "")
+		if not itemID then
+			return
+		end
+		local list, other
+		if listName == "Sell" then
+			list, other = sell, keep
+		else
+			list, other = keep, sell
+		end
+		if not MoveItem(itemID, list, other) then
+			return
+		end
 		addBox:SetText("")
 		addBox:ClearFocus()
 		MarkAndRefresh()
 	end
 	keepButton:SetScript("OnClick", function()
-		AddTyped(ns.db.vendor.neverSell)
+		AddTyped("Keep")
 	end)
 	sellButton:SetScript("OnClick", function()
-		AddTyped(ns.db.vendor.alwaysSell)
+		AddTyped("Sell")
 	end)
+
+	local search = ns.UI.SearchBox(anchor, 180, function(text)
+		anchor.filter = string.lower(text or "")
+		if pageReady then
+			Refresh(canvas)
+		end
+	end)
+	anchor.search = search
 
 	anchor:EnableMouse(true)
 	anchor:SetScript("OnMouseUp", function()
-		if not ns.db or GetCursorInfo() ~= "item" then
+		if GetCursorInfo() ~= "item" then
 			return
 		end
-		local _, cursorY = GetCursorPosition()
-		local scale = anchor:GetEffectiveScale()
-		local sell = anchor.headings.Sell
-		local boundary = sell and sell:GetTop() and (sell:GetTop() * scale) or 0
-		if cursorY >= boundary then
-			TakeCursor(ns.db.vendor.neverSell)
-		else
-			TakeCursor(ns.db.vendor.alwaysSell)
-		end
+		DropOnPage(anchor)
 	end)
+	pageReady = true
 end
 
 ns.Settings:AddPage({

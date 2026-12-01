@@ -15,6 +15,7 @@
 Zephyr.lua
 Output.lua
 Stats.lua
+Profiles.lua
 Loot.lua
 Vendor.lua
 Marks.lua
