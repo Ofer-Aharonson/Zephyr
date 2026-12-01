@@ -1,217 +1,87 @@
 local _, ns = ...
 
-local function OutputChoices()
-	return {
-		{ key = "chat", text = "Chat" },
-		{ key = "float", text = "Floating text" },
-		{ key = "off", text = "Off" },
-	}
+-- Home page: what Zephyr is, what it has done, and the windows you open most.
+
+local function Popup(title, lines)
+	ns.UI.TextPopup(title, table.concat(lines, "\n"), { editable = false })
 end
 
-local function OutputValue(key)
-	local output = (ns.db and ns.db.output) or {}
-	local value = output[key]
-	if value == "chat" or value == "float" or value == "off" then
-		return value
-	end
-	return "chat"
-end
-
-local function OutputDropSpec(key)
-	return {
-		items = OutputChoices,
-		empty = "Chat",
-		onSelect = function(value)
-			if type(ns.db.output) ~= "table" then
-				ns.db.output = {}
-			end
-			ns.db.output[key] = value
-			ns:OnOptionsChanged()
-		end,
-	}
-end
-
-local function AddCheck(parent, spec, y, rows)
-	local height, row = ns.UI.CheckRow(parent, spec, y)
-	rows[#rows + 1] = row
-	return height
-end
-
-local function Build(canvas)
-	local inner = canvas.inner
-	local rows = {}
-	canvas.rows = rows
-	local y = -8
-
-	y = y - ns.UI.Header(inner, "What Zephyr does", y)
-	y = y - 4
-
-	local checks = {
-		{
-			name = "Faster autoloot",
-			desc = "Takes coin, quest items and free loot that fits.",
-			never = "Never takes a locked roll or master loot. Hold Shift to keep the window up.",
-			get = function()
-				return ns.db.loot.enabled
-			end,
-			set = function(value)
-				ns.db.loot.enabled = value
-			end,
-		},
-		{
-			name = "Open mail",
-			desc = "Takes gold and attachments from your mailbox.",
-			never = "Leaves COD mail alone.",
-			get = function()
-				return ns.db.mail.enabled
-			end,
-			set = function(value)
-				ns.db.mail.enabled = value
-			end,
-		},
-		{
-			name = "Quests",
-			desc = "Turns in finished quests, including one reward.",
-			never = "New quests, shared quests, reward choices and turn-ins that cost gold stay up.",
-			get = function()
-				return ns.db.quest.enabled
-			end,
-			set = function(value)
-				ns.db.quest.enabled = value
-			end,
-		},
-		{
-			name = "Single gossip",
-			desc = "Clicks a lone vendor, binder, trainer, bank or inn option.",
-			never = "Story lines stay up. A flight master stays up too; Zephyr never picks a destination.",
-			get = function()
-				return ns.db.gossip.enabled
-			end,
-			set = function(value)
-				ns.db.gossip.enabled = value
-			end,
-		},
-		{
-			name = "Skip cinematics",
-			desc = "Skips in-game movies and talking heads.",
-			never = "Hold Shift to leave a talking head up. Off for a new character.",
-			get = function()
-				return ns.db.cinematic.enabled
-			end,
-			set = function(value)
-				ns.db.cinematic.enabled = value
-			end,
-		},
-		{
-			name = "Dismount and stand",
-			desc = "Stands or dismounts when the game refuses an action.",
-			never = "Welcoming Campfire keeps you seated.",
-			get = function()
-				return ns.db.stand.enabled
-			end,
-			set = function(value)
-				ns.db.stand.enabled = value
-			end,
-		},
-		{
-			name = "Confirm grey deletes",
-			desc = "Clicks OK when you destroy a poor-quality item.",
-			never = "Only grey items. Anything better still asks you.",
-			get = function()
-				return ns.db.delete.enabled
-			end,
-			set = function(value)
-				ns.db.delete.enabled = value
-			end,
-		},
-		{
-			name = "Debug",
-			desc = "Prints what Zephyr is doing to chat.",
-			never = "",
-			get = function()
-				return ns.db.debug
-			end,
-			set = function(value)
-				ns.db.debug = value
-			end,
-		},
-	}
-
-	for i = 1, #checks do
-		y = y - AddCheck(inner, checks[i], y, rows)
-	end
-
-	y = y - 12
-	y = y - ns.UI.Header(inner, "Chat messages", y)
-	y = y - 6
-
-	canvas.outputDrops = {}
-	local outputRows = {
-		{ key = "sell", label = "Selling" },
-		{ key = "repair", label = "Repairs" },
-		{ key = "restock", label = "Restocking" },
-		{ key = "mail", label = "Mail" },
-		{ key = "info", label = "Other" },
-	}
-	for i = 1, #outputRows do
-		local choice = outputRows[i]
-		local key = choice.key
-		local label = inner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-		label:SetPoint("TOPLEFT", 8, y)
-		label:SetWidth(110)
-		label:SetJustifyH("LEFT")
-		label:SetText(choice.label)
-		ns.UI.Ink(label, "ink")
-		local drop = ns.UI.Dropdown(inner, 150, OutputDropSpec(key))
-		drop:SetPoint("TOPLEFT", 124, y + 2)
-		canvas.outputDrops[#canvas.outputDrops + 1] = { key = key, drop = drop }
-		y = y - 28
-	end
-
-	y = y - 8
-	y = y - ns.UI.Header(inner, "Quick panel", y)
-	y = y - 6
-	local quick = ns.UI.Button(inner, "Open quick panel", 160)
-	quick:SetPoint("TOPLEFT", 8, y)
-	quick:SetScript("OnClick", function()
-		if ns.QuickPanel and type(ns.QuickPanel.Toggle) == "function" then
-			ns.QuickPanel:Toggle()
+local function RightNow()
+	local lines = {}
+	if ns.Stats then
+		local vendor = ns.Stats:Summary("vendor")
+		local mail = ns.Stats:Summary("mail")
+		if vendor then
+			lines[#lines + 1] = "Last vendor: " .. vendor
 		end
+		if mail then
+			lines[#lines + 1] = "Last mailbox: " .. mail
+		end
+	end
+	if ns.Modules then
+		local summary = ns.Modules:SummaryLines()
+		for i = 1, #summary do
+			lines[#lines + 1] = summary[i]
+		end
+	end
+	if #lines == 0 then
+		return "Nothing yet this session."
+	end
+	return table.concat(lines, "\n")
+end
+
+local function FindBox(inner, y)
+	local box = CreateFrame("EditBox", nil, inner, "InputBoxTemplate")
+	box:SetSize(220, 20)
+	box:SetPoint("TOPLEFT", inner, "TOPLEFT", 16, y - 2)
+	box:SetAutoFocus(false)
+	box:SetMaxLetters(60)
+	local button = ns.UI.Button(inner, "Find", 70)
+	button:SetPoint("LEFT", box, "RIGHT", 8, 0)
+	local function Run()
+		local text = box:GetText() or ""
+		box:ClearFocus()
+		if text ~= "" and ns.Modules then
+			ns.Modules:HandleCommand("find", text)
+		end
+	end
+	button:SetScript("OnClick", Run)
+	box:SetScript("OnEnterPressed", Run)
+	box:SetScript("OnEscapePressed", function(self)
+		self:ClearFocus()
 	end)
-	canvas.quickButton = quick
-	y = y - 28
-
-	inner:SetHeight(-y + 16)
+	return 30, { Sync = function()
+		button:SetEnabled(ns:ModuleOn("inventory"))
+	end }
 end
 
-local function Refresh(canvas)
-	if canvas.rows then
-		for i = 1, #canvas.rows do
-			canvas.rows[i]:Sync()
-		end
-	end
-	if canvas.outputDrops and ns.db then
-		for i = 1, #canvas.outputDrops do
-			local entry = canvas.outputDrops[i]
-			entry.drop:SetValue(OutputValue(entry.key))
-		end
-	end
-	if canvas.quickButton then
-		if ns.QuickPanel and type(ns.QuickPanel.Toggle) == "function" then
-			canvas.quickButton:Show()
-			canvas.quickButton:Enable()
-		else
-			canvas.quickButton:Hide()
-			canvas.quickButton:Disable()
-		end
-	end
-end
-
-ns.Settings:AddPage({
-	key = "general",
-	title = "Zephyr",
-	root = true,
-	withIcon = true,
-	build = Build,
-	refresh = Refresh,
-})
+ns.Layout:Page("general", "Zephyr", {
+	{ note = "Zephyr takes the obvious click and leaves the real choices to you. Hold Shift to stop it for one window. The pages below are grouped by what you are doing: questing, vendors, bags, progress, chat.", height = 44 },
+	{ header = "Right now" },
+	{ text = RightNow, height = 96 },
+	{ buttons = {
+		{ text = "Quick panel", width = 110, onClick = function()
+			if ns.QuickPanel then
+				ns.QuickPanel:Toggle()
+			end
+		end },
+		{ text = "This session", width = 110, onClick = function()
+			if ns.History then
+				Popup("This session", ns.History:SessionLines())
+			end
+		end },
+		{ text = "What Zephyr did", width = 130, onClick = function()
+			if ns.History then
+				Popup("What Zephyr did", ns.History:ActionLines())
+			end
+		end },
+		{ text = "Loot log", width = 90, onClick = function()
+			if ns.History then
+				Popup("Loot log", ns.History:LootLines())
+			end
+		end },
+	} },
+	{ header = "Find an item on any character" },
+	{ custom = FindBox },
+	{ note = "Searches the bags and banks of every character Zephyr has seen. Needs Alt inventory (Bags and bank page).", height = 30 },
+}, { root = true, withIcon = true })

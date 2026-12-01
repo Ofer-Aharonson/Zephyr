@@ -42,6 +42,7 @@
 - **Player tooltip extras:** guild rank, and whether a player is your friend, in your guild, or ignored.
 - **Party quest progress** (off by default) and **item and spell IDs** in tooltips (off by default).
 - `/zephyr info` and the addon-list tooltip show a short summary from the modules that are on.
+- Settings regrouped by what you are doing: Zephyr (home), Questing, Vendors and mail, Bags and bank, Progress, Chat and tooltips, Keep and sell lists, Restock, Profiles, About. The separate Modules page is gone; each extra sits with the settings it belongs to, its options indented and greyed out while it is off.
 
 # 1.1.1 - Release
 
