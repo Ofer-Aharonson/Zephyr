@@ -14,6 +14,10 @@ local defaults = {
 		repair = true,
 		repairBelow = 100,
 		bagMarks = true,
+		keepMarks = false,
+		markCorner = "TOPLEFT",
+		markSize = 16,
+		sellWarnAbove = 0,
 		neverSell = {},
 		alwaysSell = {},
 		restock = { enabled = true, items = {} },
@@ -24,6 +28,7 @@ local defaults = {
 	cinematic = { enabled = false },
 	stand = { enabled = true },
 	delete = { enabled = true },
+	output = { sell = "chat", repair = "chat", restock = "chat", mail = "chat", info = "chat" },
 }
 
 ns.enabled = { loot = false, sell = false, repair = false }
@@ -181,6 +186,10 @@ local function CharacterKey()
 	end
 	characterKey = who .. " - " .. realm
 	return characterKey
+end
+
+function ns:GetCharacterKey()
+	return CharacterKey()
 end
 
 local function ProfileStore()
@@ -445,6 +454,9 @@ local function PrintHelp()
 	ns:Print("/zephyr loot|sell|repair|mail|quest|gossip|cinematic|stand|delete")
 	ns:Print("/zephyr debug|marks|lists|settings")
 	ns:Print("/zephyr keep|unkeep|sellitem|unsell [link|id]")
+	ns:Print("/zephyr output <sell|repair|restock|mail|info> <chat|float|off>")
+	ns:Print("/zephyr selllimit <gold>")
+	ns:Print("/zephyr last|status|preview|keepmarks")
 end
 
 local function PrintList(title, tbl)
@@ -550,6 +562,87 @@ SlashCmdList.ZEPHYR = function(msg)
 		ns.db.vendor.bagMarks = not ns.db.vendor.bagMarks
 		ns:OnOptionsChanged()
 		ns:Print("marks " .. (ns.db.vendor.bagMarks and "on" or "off"))
+		return
+	end
+
+	if cmd == "keepmarks" then
+		ns.db.vendor.keepMarks = not ns.db.vendor.keepMarks
+		ns:OnOptionsChanged()
+		ns:Print("keepmarks " .. (ns.db.vendor.keepMarks and "on" or "off"))
+		return
+	end
+
+	if cmd == "output" then
+		local kind, mode = rest:match("^(%S+)%s+(%S+)$")
+		if kind then
+			kind = kind:lower()
+		end
+		if mode then
+			mode = mode:lower()
+		end
+		local kindOk = kind == "sell" or kind == "repair" or kind == "restock" or kind == "mail" or kind == "info"
+		local modeOk = mode == "chat" or mode == "float" or mode == "off"
+		if not kindOk or not modeOk then
+			ns:Print("usage: /zephyr output <sell|repair|restock|mail|info> <chat|float|off>")
+			return
+		end
+		if type(ns.db.output) ~= "table" then
+			ns.db.output = {}
+		end
+		ns.db.output[kind] = mode
+		ns:Print("output " .. kind .. " " .. mode)
+		return
+	end
+
+	if cmd == "selllimit" then
+		local gold = tonumber(rest)
+		if gold == nil or gold < 0 then
+			ns:Print("usage: /zephyr selllimit <gold>")
+			return
+		end
+		local copper = math.floor(gold * 10000 + 0.5)
+		ns.db.vendor.sellWarnAbove = copper
+		if copper > 0 then
+			ns:Print("sell limit " .. ns:CoinText(copper))
+		else
+			ns:Print("sell limit off")
+		end
+		return
+	end
+
+	if cmd == "last" then
+		local vendorLine = ns.Stats and ns.Stats:Summary("vendor")
+		local mailLine = ns.Stats and ns.Stats:Summary("mail")
+		if not vendorLine and not mailLine then
+			ns:Print("nothing yet this session")
+			return
+		end
+		if vendorLine then
+			ns:Print(vendorLine)
+		end
+		if mailLine then
+			ns:Print(mailLine)
+		end
+		return
+	end
+
+	if cmd == "status" then
+		local lines = ns:DebugReport()
+		for i = 1, #lines do
+			ns:Print(lines[i])
+		end
+		return
+	end
+
+	if cmd == "preview" then
+		if not ns.Vendor or not ns.Vendor.PreviewLines then
+			ns:Print("Nothing to sell.")
+			return
+		end
+		local lines = ns.Vendor:PreviewLines()
+		for i = 1, #lines do
+			ns:Print(lines[i])
+		end
 		return
 	end
 

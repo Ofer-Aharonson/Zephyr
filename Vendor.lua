@@ -13,6 +13,7 @@ local brokePrinted = false
 local sellHalted = false
 local sellWaves = 0
 local refusedItems = {}
+local skippedLimit = {}
 local lastSellID
 
 local function PaceSell(sellOne)
@@ -23,7 +24,7 @@ local function PaceSell(sellOne)
 			local hitCap = tries >= 40 and merchantOpen and not sellHalted
 			sellWaves = sellWaves - 1
 			if hitCap and sellOne(true) then
-				ns:Print("Stopped selling after 40 items. Talk to the merchant again to sell the rest.")
+				ns:Say("sell", "Stopped selling after 40 items. Talk to the merchant again to sell the rest.")
 			end
 			return
 		end
@@ -251,42 +252,35 @@ local function SellBlizzardJunk()
 	return false
 end
 
-local function CoinText(amount)
-	amount = math.floor(tonumber(amount) or 0)
-	if amount < 0 then
-		amount = 0
-	end
-	if C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString then
-		local coins = C_CurrencyInfo.GetCoinTextureString(amount)
-		if coins and coins ~= "" then
-			return coins
-		end
-	end
-	local gold = math.floor(amount / 10000)
-	local silver = math.floor((amount % 10000) / 100)
-	local copper = amount % 100
-	local parts = {}
-	if gold > 0 then
-		parts[#parts + 1] = gold .. " gold"
-	end
-	if silver > 0 then
-		parts[#parts + 1] = silver .. " silver"
-	end
-	if copper > 0 or #parts == 0 then
-		parts[#parts + 1] = copper .. " copper"
-	end
-	return table.concat(parts, " ")
+local function StackSaleValue(sellPrice, stackCount)
+	return (sellPrice or 0) * (stackCount or 1)
 end
 
-local function PlannedSales()
+local function StackOverLimit(sellPrice, stackCount)
+	local limit = 0
+	if ns.db and ns.db.vendor then
+		limit = tonumber(ns.db.vendor.sellWarnAbove) or 0
+	end
+	if limit <= 0 then
+		return false
+	end
+	return StackSaleValue(sellPrice, stackCount) > limit
+end
+
+local function CollectSales()
 	local grouped = {}
 	local order = {}
-	local function add(itemID, label, count)
+	local blocked = {}
+	local function add(itemID, label, count, sellPrice)
 		if not grouped[itemID] then
 			grouped[itemID] = { label = label, count = 0 }
 			order[#order + 1] = itemID
 		end
-		grouped[itemID].count = grouped[itemID].count + (count or 1)
+		local entry = grouped[itemID]
+		entry.count = entry.count + (count or 1)
+		if sellPrice and sellPrice > 0 then
+			entry.price = sellPrice
+		end
 	end
 	for bag = FIRST_BAG, LAST_BAG do
 		local slots = C_Container.GetContainerNumSlots(bag) or 0
@@ -294,25 +288,61 @@ local function PlannedSales()
 			local info = ContainerInfo(bag, slot)
 			local junk, itemID, label = IsBlizzardJunk(bag, slot)
 			if junk and itemID then
-				add(itemID, label or ns:ItemLabel(itemID), info and info.stackCount or 1)
+				local _, _, _, _, _, _, _, _, _, _, sellPrice = ItemInfo((info and info.hyperlink) or itemID)
+				add(itemID, label or ns:ItemLabel(itemID), info and info.stackCount or 1, sellPrice)
 			elseif info and info.itemID and ns.db.vendor.alwaysSell[info.itemID] and not ns.db.vendor.neverSell[info.itemID] then
 				local name, _, quality, _, _, _, _, _, _, _, sellPrice = ItemInfo(info.hyperlink or info.itemID)
+				local stack = info.stackCount or 1
 				if quality ~= POOR and name and sellPrice and sellPrice > 0 then
-					add(info.itemID, info.hyperlink or name, info.stackCount or 1)
+					if StackOverLimit(sellPrice, stack) then
+						blocked[info.itemID] = true
+					elseif not blocked[info.itemID] then
+						add(info.itemID, info.hyperlink or name, stack, sellPrice)
+					end
 				end
 			end
 		end
 	end
-	local parts = {}
-	local shown = math.min(#order, 8)
-	for i = 1, shown do
+	local entries = {}
+	local total = 0
+	local soldItems = 0
+	for i = 1, #order do
 		local entry = grouped[order[i]]
+		entries[#entries + 1] = entry
+		soldItems = soldItems + entry.count
+		if entry.price and entry.price > 0 then
+			total = total + (entry.price * entry.count)
+		end
+	end
+	return entries, total, soldItems
+end
+
+local function PlannedSales()
+	local entries, total, soldItems = CollectSales()
+	local parts = {}
+	local shown = math.min(#entries, 8)
+	for i = 1, shown do
+		local entry = entries[i]
 		parts[i] = entry.label .. (entry.count > 1 and (" x" .. entry.count) or "")
 	end
-	if #order > shown then
-		parts[#parts + 1] = "and " .. (#order - shown) .. " more"
+	if #entries > shown then
+		parts[#parts + 1] = "and " .. (#entries - shown) .. " more"
 	end
-	return table.concat(parts, ", ")
+	return table.concat(parts, ", "), total, soldItems
+end
+
+function Vendor:PreviewLines()
+	local entries, total = CollectSales()
+	if #entries == 0 then
+		return { "Nothing to sell." }
+	end
+	local lines = {}
+	for i = 1, #entries do
+		local entry = entries[i]
+		lines[#lines + 1] = entry.label .. " x" .. entry.count
+	end
+	lines[#lines + 1] = "Worth about " .. ns:CoinText(total) .. "."
+	return lines
 end
 
 local function SellOneAlways(dry)
@@ -321,17 +351,24 @@ local function SellOneAlways(dry)
 		for slot = 1, slots do
 			local info = ContainerInfo(bag, slot)
 			local itemID = info and info.itemID
-			if itemID and ns.db.vendor.alwaysSell[itemID] and not ns.db.vendor.neverSell[itemID] and not refusedItems[itemID] then
+			if itemID and ns.db.vendor.alwaysSell[itemID] and not ns.db.vendor.neverSell[itemID] and not refusedItems[itemID] and not skippedLimit[itemID] then
 				local name, _, quality, _, _, _, _, _, _, _, sellPrice = ItemInfo(info.hyperlink or itemID)
+				local stack = info.stackCount or 1
 				if quality ~= POOR and name and sellPrice and sellPrice > 0 then
-					if not dry then
-						ns:Debug("selling always-sell " .. (info.hyperlink or name))
-						if C_Container.UseContainerItem then
-							lastSellID = itemID
-							C_Container.UseContainerItem(bag, slot)
+					if StackOverLimit(sellPrice, stack) then
+						skippedLimit[itemID] = true
+						local link = info.hyperlink or name
+						ns:Say("sell", "Skipped " .. link .. ": worth " .. ns:CoinText(StackSaleValue(sellPrice, stack)) .. ", above your sell limit.")
+					else
+						if not dry then
+							ns:Debug("selling always-sell " .. (info.hyperlink or name))
+							if C_Container.UseContainerItem then
+								lastSellID = itemID
+								C_Container.UseContainerItem(bag, slot)
+							end
 						end
+						return true
 					end
-					return true
 				end
 			end
 		end
@@ -375,7 +412,7 @@ function Vendor:RepairNow(quiet)
 	if GetMoney() < cost then
 		if not quiet and not brokePrinted then
 			brokePrinted = true
-			ns:Print("cannot afford repair (" .. CoinText(cost) .. ")")
+			ns:Say("repair", "cannot afford repair (" .. ns:CoinText(cost) .. ")")
 		end
 		ns:Debug("repair skipped: not enough gold, cost " .. cost)
 		return
@@ -389,8 +426,9 @@ function Vendor:RepairNow(quiet)
 		ns:Debug("repair skipped: no repair API")
 		return
 	end
-	ns:Print("Mended for " .. CoinText(cost))
+	ns:Say("repair", "Mended for " .. ns:CoinText(cost))
 	ns:Debug("RepairAllItems(player) cost=" .. cost)
+	return cost
 end
 
 function Vendor:ShouldRepair()
@@ -435,8 +473,12 @@ local function StartVendorPass()
 	ns:Debug("vendor pass start sell=" .. tostring(ns.enabled.sell) .. " repair=" .. tostring(ns.enabled.repair))
 
 	local moneyBefore = GetMoney and GetMoney() or 0
-	local soldText = ns.enabled.sell and PlannedSales() or ""
+	local soldText = ""
+	local soldItems = 0
 	if ns.enabled.sell then
+		local text, _, count = PlannedSales()
+		soldText = text or ""
+		soldItems = count or 0
 		SellBlizzardJunk()
 		SellAlwaysList()
 	end
@@ -445,16 +487,36 @@ local function StartVendorPass()
 			return
 		end
 		local gained = (GetMoney and GetMoney() or 0) - moneyBefore
+		if gained < 0 then
+			gained = 0
+		end
 		if gained > 0 then
 			if soldText ~= "" then
-				ns:Print("Sold " .. soldText .. " for " .. CoinText(gained))
+				ns:Say("sell", "Sold " .. soldText .. " for " .. ns:CoinText(gained))
 			else
-				ns:Print("Sold for " .. CoinText(gained))
+				ns:Say("sell", "Sold for " .. ns:CoinText(gained))
 			end
+			ns:Say("sell", "The Buyback tab has them if you change your mind.")
 		end
-		Vendor:Restock()
+		local restocked, restockCopper = Vendor:Restock()
 		ConfirmJunkPopup()
-		Vendor:RepairNow()
+		local repairCopper = Vendor:RepairNow()
+		restocked = restocked or 0
+		restockCopper = restockCopper or 0
+		repairCopper = repairCopper or 0
+		if ns.Stats and (gained > 0 or restocked > 0 or repairCopper > 0) then
+			local recordedItems = 0
+			if gained > 0 then
+				recordedItems = soldItems or 0
+			end
+			ns.Stats:Record("vendor", {
+				soldItems = recordedItems,
+				soldCopper = gained,
+				repairCopper = repairCopper,
+				restocked = restocked,
+				restockCopper = restockCopper,
+			})
+		end
 	end)
 end
 
@@ -485,12 +547,14 @@ local function MerchantItemInfo(index)
 end
 
 function Vendor:Restock()
+	local boughtItems = 0
+	local spent = 0
 	local restock = ns.db.vendor.restock
 	if not restock or restock.enabled == false then
-		return
+		return boughtItems, spent
 	end
 	if not GetMerchantNumItems or not GetMerchantItemID or not BuyMerchantItem then
-		return
+		return boughtItems, spent
 	end
 	local num = GetMerchantNumItems() or 0
 	for _, entry in ipairs(ns:RestockList()) do
@@ -520,20 +584,24 @@ function Vendor:Restock()
 						end
 					end
 					if price <= 0 or batches < 1 then
-						ns:Print("Cannot restock " .. ns:ItemLabel(itemID) .. " (" .. CoinText(price) .. ")")
+						ns:Say("restock", "Cannot restock " .. ns:ItemLabel(itemID) .. " (" .. ns:CoinText(price) .. ")")
 						break
 					end
 					BuyMerchantItem(index, batches)
 					local bought = math.min(need, batches * stack)
-					ns:Print("Restocked " .. ns:ItemLabel(itemID) .. " x" .. bought .. " for " .. CoinText(price * batches))
+					local cost = price * batches
+					boughtItems = boughtItems + bought
+					spent = spent + cost
+					ns:Say("restock", "Restocked " .. ns:ItemLabel(itemID) .. " x" .. bought .. " for " .. ns:CoinText(cost))
 					if bought < need then
-						ns:Print("Cannot restock " .. ns:ItemLabel(itemID) .. " (" .. CoinText(price) .. ")")
+						ns:Say("restock", "Cannot restock " .. ns:ItemLabel(itemID) .. " (" .. ns:CoinText(price) .. ")")
 					end
 					break
 				end
 			end
 		end
 	end
+	return boughtItems, spent
 end
 
 function Vendor:OnMerchantShow()
@@ -545,6 +613,7 @@ function Vendor:OnMerchantShow()
 	brokePrinted = false
 	sellHalted = false
 	wipe(refusedItems)
+	wipe(skippedLimit)
 	lastSellID = nil
 	HookJunkConfirm()
 	ns:Debug("merchant opened")
@@ -591,6 +660,28 @@ local function HookMerchantRestock()
 	button:SetText("Restock this")
 	button:SetScript("OnClick", AddHoveredRestock)
 	MerchantFrame.ZephyrRestock = button
+	local preview = CreateFrame("Button", nil, MerchantFrame, "UIPanelButtonTemplate")
+	preview:SetSize(80, 22)
+	preview:SetPoint("RIGHT", button, "LEFT", -6, 0)
+	preview:SetText("Preview")
+	preview:SetScript("OnClick", function()
+		local lines = Vendor:PreviewLines()
+		for i = 1, #lines do
+			ns:Print(lines[i])
+		end
+	end)
+	preview:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		local lines = Vendor:PreviewLines()
+		for i = 1, #lines do
+			GameTooltip:AddLine(lines[i], 1, 1, 1, true)
+		end
+		GameTooltip:Show()
+	end)
+	preview:SetScript("OnLeave", function()
+		GameTooltip:Hide()
+	end)
+	MerchantFrame.ZephyrPreview = preview
 	for i = 1, 12 do
 		local slot = _G["MerchantItem" .. i .. "ItemButton"]
 		if slot and not slot.ZephyrRestock then
