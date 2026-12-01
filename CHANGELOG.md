@@ -30,6 +30,18 @@
 - `/zephyr log` (What Zephyr did) lists the last 30 things Zephyr did, with the time.
 - `/zephyr lootlog` (Loot log) lists the last 50 items you looted and where they came from.
 - After two or more quest turn-ins in a row, one line sums up the XP and gold.
+- New Modules page in settings. Every extra below can be switched off there or with `/zephyr module <name>`; `/zephyr modules` lists them.
+- **Alt inventory:** item tooltips show how many each of your characters has in bags and bank. `/zephyr bank` lists every bank you've opened, `/zephyr find <name>` searches all characters.
+- **Bag value:** what your bags are worth at a vendor and how much is junk (backpack tooltip, `/zephyr worth`).
+- **Bank deposit button:** beside the bank, moves trade goods from your bags into it on your click. Restock items stay in your bags.
+- **Account gold:** every character's gold, the total, and 30 days of earned and spent (`/zephyr gold`).
+- **XP rate:** XP per hour, time to level, kills and quests to level, rested XP (XP bar tooltip, `/zephyr xp`), plus a summary line when you level up.
+- **Reputation:** the faction you just gained with goes on your rep bar; `/zephyr rep` totals the session.
+- **Instance limit:** counts the dungeons you entered this hour (5 allowed), warns from the 4th, lists raid lockouts (`/zephyr instances`).
+- **Chat links and copy:** web addresses in chat become clickable to copy, and a small button copies the chat window (`/zephyr copychat`).
+- **Player tooltip extras:** guild rank, and whether a player is your friend, in your guild, or ignored.
+- **Party quest progress** (off by default) and **item and spell IDs** in tooltips (off by default).
+- `/zephyr info` and the addon-list tooltip show a short summary from the modules that are on.
 
 # 1.1.1 - Release
 

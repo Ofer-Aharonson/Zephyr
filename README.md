@@ -19,11 +19,24 @@ Tested on the live World of Warcraft: Forever client (`Interface 16001`).
 - **Dismount and stand** — stands when loot, a flight, or an interact was refused. Camp rest keeps you seated
 - **Confirm grey deletes** — clicks OK when you destroy a poor-quality item
 
+### Modules (each one can be switched off)
+
+- **Alt inventory** — item tooltips show what every character has in bags and bank; `/zephyr bank`, `/zephyr find <name>`
+- **Bag value** — what your bags are worth at a vendor, and the junk part
+- **Bank deposit button** — moves trade goods into the bank when you click it
+- **Account gold** — all characters' gold, the total, and 30 days of earned and spent
+- **XP rate** — XP per hour, time to level, kills and quests to level, and a level-up summary
+- **Reputation** — watches the faction you just gained with; session totals
+- **Instance limit** — counts dungeons entered this hour (5 allowed) and lists raid lockouts
+- **Chat links and copy** — clickable web addresses and a copy-chat button
+- **Player tooltip extras** — guild rank, friend, same guild, ignored
+- **Party quest progress** and **item and spell IDs** — off unless you turn them on
+
 ## Settings
 
 Open **Options → AddOns → Zephyr**, or type `/zephyr settings`.
 
-There are six pages: General, Vendors, Lists, Restock, Profiles and About. Every option has a one-line summary, and hovering it tells you what it never does. On the Lists page, click a bag icon to keep it (left) or sell it (right), or drop an item on the page.
+There are seven pages: General, Vendors, Modules, Lists, Restock, Profiles and About. Every option has a one-line summary, and hovering it tells you what it never does. On the Lists page, click a bag icon to keep it (left) or sell it (right), or drop an item on the page.
 
 ## Commands
 
@@ -36,6 +49,8 @@ There are six pages: General, Vendors, Lists, Restock, Profiles and About. Every
 /zephyr status|last|preview|session|log|lootlog|tooltip
 /zephyr output <sell|repair|restock|mail|info> <chat|float|off>
 /zephyr selllimit <gold>
+/zephyr modules | module <name> | info
+/zephyr bank [filter] | find <name> | worth | gold | xp | rep | instances | copychat
 /zephyr keep [link|id]
 /zephyr unkeep [link|id]
 /zephyr sellitem [link|id]
