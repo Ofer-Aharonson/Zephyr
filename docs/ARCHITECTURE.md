@@ -6,7 +6,7 @@ Zephyr is a World of Warcraft: Forever addon (Interface 16001). `Zephyr.toc` lis
 
 Every file starts with `local _, ns = ...`. `Zephyr.lua` also keeps the addon name (`local addonName, ns = ...`) so it can read its own metadata. Feature code hangs off `ns`. The files do not introduce their own globals. The names Zephyr assigns are the slash command (`SLASH_ZEPHYR1`, `SlashCmdList.ZEPHYR`), the saved variables, `StaticPopupDialogs` entries for its confirmations, `MerchantFrame.ZephyrRestock`, and `ClassTrainerFrame.ZephyrTrainAll`.
 
-Each feature is a table on `ns` with a `Start()` method. `Zephyr.lua` listens for `ADDON_LOADED` and `PLAYER_LOGIN`. On `ADDON_LOADED` for this addon it binds saved variables. On `PLAYER_LOGIN` it refreshes the cached toggles and calls `Start()` on each module that loaded, in this order: Loot, Vendor, Marks, Settings, Mail, Quest, Cinematic, Stand, Delete, Trainer.
+Each feature is a table on `ns` with a `Start()` method. `Zephyr.lua` listens for `ADDON_LOADED` and `PLAYER_LOGIN`. On `ADDON_LOADED` for this addon it binds saved variables. On `PLAYER_LOGIN` it refreshes the cached toggles and calls `Start()` on each module that loaded, in this order: Loot, Vendor, Marks, Settings, Mail, Quest, Cinematic, Stand, Delete, Trainer, each inside a pcall so one failing module cannot stop the rest.
 
 Top-level code builds those tables. Work that reacts to the game waits for `Start()`. `Loot.lua` is the exception at load time: it creates a hidden holder frame while the file is loading, and reparents the loot window to it during a pass.
 
@@ -52,9 +52,9 @@ Defaults (`ns.DB_VERSION` is 4): loot, sell junk, repair, bag marks, mail, quest
 
 ## Settings UI
 
-`Settings.lua` stores the UI on `ns.Settings`. `Start()` builds the pages once `ns.db` exists. `/zephyr settings` calls `Open()`.
+The settings UI lives in the `Settings` folder. `Settings/Core.lua` keeps the page registry on `ns.Settings` (`AddPage`, `Start`, `Open`, `Refresh`). `Settings/UI.lua` holds the shared helpers on `ns.UI` (rows, dropdown, text popup, confirm popup, styles). Each `Settings/Page*.lua` file registers one page (General, Vendors, Lists, Restock, Profiles, About) that is built the first time it is shown. `Start()` builds only empty canvases. `/zephyr settings` calls `Open()`.
 
-When `Settings.RegisterCanvasLayoutCategory` is present, the about page is registered as the Zephyr category and each feature page is a subcategory (`RegisterCanvasLayoutSubcategory`), then `RegisterAddOnCategory`. `Open()` calls `Settings.OpenToCategory` with the category id, the category object, or the name `Zephyr`. When that API is missing and `InterfaceOptions_AddCategory` exists, the general panel is registered the old way and `Open()` calls `InterfaceOptionsFrame_OpenToCategory`.
+When `Settings.RegisterCanvasLayoutCategory` is present, the General page is registered as the Zephyr category and every other page is a subcategory (`RegisterCanvasLayoutSubcategory`), then `RegisterAddOnCategory`. `Open()` calls `Settings.OpenToCategory` with the category id, the category object, or the name `Zephyr`. When that API is missing and `InterfaceOptions_AddCategory` exists, the general panel is registered the old way and `Open()` calls `InterfaceOptionsFrame_OpenToCategory`.
 
 The pages are the about page, then Loot, Sell, Repair, Mail, Quests, Gossip, Cinematics, Stand, Delete, Debug, Restock, Lists, and Profiles. "Mark always-sell" sits on the Lists page. The Repair page has a "repair below" percent box. The panels paint the quest parchment texture and a gold dialog border.
 
@@ -74,7 +74,10 @@ Lists shows bag items, the keep list (`vendor.neverSell`), and the sell list (`v
 | Cinematic | `Cinematic.lua` | Stops in-game movies and hides talking-head popups when that option is on (it starts off) |
 | Stand | `Stand.lua` | Dismounts or stands when loot, a flight, or an interact was refused; Welcoming Campfire (spell 1229739) keeps you seated |
 | Delete | `Delete.lua` | Confirms the delete popup for a poor-quality item on the cursor |
-| Settings | `Settings.lua` | The options pages above |
+| Settings | `Settings*.lua` | The options pages above |
+| Output, Stats | `Output.lua`, `Stats.lua` | Chat message modes, last-visit summaries, and the `/zephyr status` report |
+| Profiles | `Profiles.lua` | Export and import of a profile as text (hand-parsed, never run as code) |
+| QuickPanel, Compartment | `QuickPanel.lua`, `Compartment.lua` | The quick toggle panel and the addon-list entry |
 
 Quest and gossip details that the table line compresses: a new quest (`QUEST_DETAIL`), a shared quest (`QUEST_ACCEPT_CONFIRM`), and a reward list with more than one choice stay on screen. `GetQuestMoneyToGet() > 0` leaves the turn-in up and stops further quest clicks on that NPC. A single gossip option is selected only for vendor, trainer, binder, banker, innkeeper, mailbox or mail, or stable or stablemaster. Taxi, battlemaster, healer, and spirit healer stay on the gossip window. Zephyr does not choose a flight destination.
 

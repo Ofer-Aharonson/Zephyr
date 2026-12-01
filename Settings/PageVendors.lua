@@ -120,7 +120,7 @@ local function Build(canvas)
 	y = y - numberHeight
 
 	y = y - 8
-	y = y - ns.UI.Header(inner, "Bags", y)
+	y = y - ns.UI.Header(inner, "Bag marks", y)
 	y = y - 4
 	y = y - AddCheck(inner, {
 		name = "Mark always-sell",
@@ -133,9 +133,6 @@ local function Build(canvas)
 			ns.db.vendor.bagMarks = value
 		end,
 	}, y, rows)
-
-	y = y - 8
-	y = y - ns.UI.Header(inner, "Bag marks", y)
 	y = y - 4
 	y = y - AddCheck(inner, {
 		name = "Mark keep items",

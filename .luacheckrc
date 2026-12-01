@@ -11,6 +11,7 @@ globals = {
 	"SLASH_ZEPHYR1",
 	"ZephyrDB",
 	"ZephyrProfilesDB",
+	"ZephyrTextPopup",
 	"StaticPopupDialogs",
 	"MerchantFrame",
 	"ClassTrainerFrame",

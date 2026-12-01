@@ -100,7 +100,7 @@ local function Build(canvas)
 		{
 			name = "Single gossip",
 			desc = "Clicks a lone vendor, binder, trainer, bank or inn option.",
-			never = "Story lines stay up. A flight master opens the map and does not pick a destination.",
+			never = "Story lines stay up. A flight master stays up too; Zephyr never picks a destination.",
 			get = function()
 				return ns.db.gossip.enabled
 			end,
