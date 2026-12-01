@@ -170,15 +170,14 @@ local function MigrateDB(db)
 end
 
 local characterKey
+-- Zephyr 1.3.0 and earlier keyed characters by first name only. Kept so saved data can move over.
+local firstNameKey
 
-local function CharacterKey()
-	if characterKey then
-		return characterKey
-	end
-	local who = UnitName("player")
-	if not who or who == "" or who == UNKNOWNOBJECT then
-		return nil
-	end
+local function IsSecret(value)
+	return issecretvalue ~= nil and issecretvalue(value) and true or false
+end
+
+local function RealmLabel()
 	local realm = GetRealmName() or ""
 	local _, _, _, version = GetBuildInfo()
 	version = tonumber(version) or 0
@@ -193,8 +192,45 @@ local function CharacterKey()
 			realm = "PvE"
 		end
 	end
-	characterKey = who .. " - " .. realm
-	return characterKey
+	return realm
+end
+
+-- Forever characters have a first name and a surname. UnitName's second return is the surname
+-- there (on other clients it is the realm, or nil for the player).
+local function PlayerNames()
+	local first, second = UnitName("player")
+	if type(first) ~= "string" or first == "" or first == UNKNOWNOBJECT or IsSecret(first) then
+		return nil
+	end
+	local full = first
+	if type(second) == "string" and second ~= "" and not IsSecret(second)
+		and second ~= GetRealmName() and not first:find(second, 1, true) then
+		local consts = Constants and Constants.CharacterNameSeparatorConsts
+		local separator = consts and consts.CHARACTERNAME_SURNAME_SEPARATOR
+		if type(separator) ~= "string" or separator == "" then
+			separator = " "
+		end
+		full = first .. separator .. second
+	end
+	return full, first
+end
+
+local function CharacterKey()
+	if characterKey then
+		return characterKey
+	end
+	local full, first = PlayerNames()
+	if not full then
+		return nil
+	end
+	local realm = RealmLabel()
+	local key = full .. " - " .. realm
+	firstNameKey = first .. " - " .. realm
+	-- Before login the surname may not be known yet, so only remember a key from then on.
+	if not IsLoggedIn or IsLoggedIn() then
+		characterKey = key
+	end
+	return key
 end
 
 function ns:GetCharacterKey()
@@ -243,12 +279,33 @@ local function DeepCopy(src)
 	return dst
 end
 
+-- Moves this character's saved data from the old first-name-only key to the full-name key.
+-- The old profile mapping is kept, because another character with the same first name may share it.
+local function MigrateCharacterKey(store, key)
+	local old = firstNameKey
+	if not key or not old or old == key then
+		return
+	end
+	if store.profileKeys[key] == nil and store.profileKeys[old] ~= nil then
+		store.profileKeys[key] = store.profileKeys[old]
+	end
+	local global = store.global
+	if type(global.legacyImported) == "table" and global.legacyImported[old] and not global.legacyImported[key] then
+		global.legacyImported[key] = true
+	end
+	if type(global.chars) == "table" and global.chars[old] ~= nil and global.chars[key] == nil then
+		global.chars[key] = global.chars[old]
+		global.chars[old] = nil
+	end
+end
+
 local function BindProfile()
 	local store = ProfileStore()
 	local key = CharacterKey()
 	if not key then
 		return
 	end
+	MigrateCharacterKey(store, key)
 	local name = store.profileKeys[key]
 	if not ValidProfileName(name) then
 		-- A character new to Zephyr gets its own profile, so keep, sell and restock lists
@@ -404,6 +461,7 @@ function ns:InitDB()
 	end
 	local store = ProfileStore()
 	local key = CharacterKey()
+	MigrateCharacterKey(store, key)
 	-- Settings from before profiles existed live in this character's own ZephyrDB.
 	-- Import them once per character, into that character's new profile.
 	if type(store.global.legacyImported) ~= "table" then
@@ -735,21 +793,13 @@ SlashCmdList.ZEPHYR = function(msg)
 	PrintHelp()
 end
 
+-- Settings bind at login, not when saved variables load: on Forever the surname that is part of
+-- the character key may not be known yet at that point.
 local loader = CreateFrame("Frame")
-loader:RegisterEvent("ADDON_LOADED")
 loader:RegisterEvent("PLAYER_LOGIN")
-loader:SetScript("OnEvent", function(_, event, name)
-	if event == "ADDON_LOADED" then
-		if name == addonName then
-			ns:InitDB()
-		end
-		return
-	end
-
+loader:SetScript("OnEvent", function(_, event)
 	if event == "PLAYER_LOGIN" then
-		if not ns.db then
-			ns:InitDB()
-		end
+		ns:InitDB()
 		ns:RefreshEnabled()
 		local function SafeStart(module)
 			if module and module.Start then
