@@ -10,14 +10,14 @@ Config lives in `.luacheckrc` (`std = "lua51"`). From the repo root:
 luacheck .
 ```
 
-GitHub Actions runs the same check with `lunarmodules/luacheck@v1` on pushes to `master` and on pull requests (`.github/workflows/lint.yml`). That job is allowed to fail open until the existing warnings are gone. After a clean run, drop `continue-on-error` so lint failures block the branch.
+GitHub Actions runs the same check on pushes to `master` and on pull requests (`.github/workflows/lint.yml`). It must pass with 0 warnings. If you use a new WoW global, add it to `read_globals` (or `globals` if the addon writes it) in `.luacheckrc`.
 
 ## Code style
 
 - Lua 5.1 only. Indent with tabs.
 - No `continue`, no `!=`, no `+=`.
 - Every file starts with `local _, ns = ...`. `Zephyr.lua` also keeps the addon name: `local addonName, ns = ...`.
-- Put new feature state on `ns`. Do not add globals. The names the addon already assigns are `SLASH_ZEPHYR1`, `SlashCmdList`, `ZephyrDB`, `ZephyrProfilesDB`, and `StaticPopupDialogs`, plus a field each on `MerchantFrame` and `ClassTrainerFrame`.
+- Put new feature state on `ns`. Do not add globals. The ones that exist are listed under `globals` in `.luacheckrc`.
 - Define every local function above its first use.
 - Use a WoW API that already appears in this repo, or a standard Classic API you are sure exists on Interface 16001. Guard anything uncertain with `if API then`.
 

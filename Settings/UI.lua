@@ -2,32 +2,16 @@ local _, ns = ...
 
 ns.UI = {}
 
-local INK = { 0.22, 0.12, 0.05 }
-local SOFT = { 0.40, 0.26, 0.13 }
-local GOLD = { 0.9, 0.8, 0.5 }
+-- Text colors on the game's own settings background (no parchment).
+local INK = { 1, 1, 1 }
+local SOFT = { 0.72, 0.72, 0.72 }
+local GOLD = { 1, 0.82, 0 }
 
 local fonts = setmetatable({}, { __mode = "k" })
-local fontDefault = setmetatable({}, { __mode = "k" })
-local backgrounds = setmetatable({}, { __mode = "k" })
-
-local function CurrentStyle()
-	local ui = ns.db and ns.db.ui
-	if ui and ui.style == "plain" then
-		return "plain"
-	end
-	return "parchment"
-end
 
 local function PaintFont(fontString, role)
-	if CurrentStyle() == "plain" and role ~= "gold" then
-		local default = fontDefault[fontString]
-		if default then
-			fontString:SetTextColor(default[1], default[2], default[3], default[4] or 1)
-		end
-		return
-	end
 	local tint = fontString.zephyrTint
-	if tint and CurrentStyle() ~= "plain" then
+	if tint then
 		fontString:SetTextColor(tint[1], tint[2], tint[3])
 		return
 	end
@@ -40,22 +24,7 @@ local function PaintFont(fontString, role)
 	fontString:SetTextColor(color[1], color[2], color[3])
 end
 
-local function ApplyBackground(parts)
-	if CurrentStyle() == "plain" then
-		parts.parchment:Hide()
-		parts.border:Hide()
-		parts.plain:Show()
-	else
-		parts.plain:Hide()
-		parts.parchment:Show()
-		parts.border:Show()
-	end
-end
-
 function ns.UI.ApplyStyle()
-	for _, parts in pairs(backgrounds) do
-		ApplyBackground(parts)
-	end
 	for fontString, role in pairs(fonts) do
 		PaintFont(fontString, role)
 	end
@@ -63,10 +32,6 @@ end
 
 function ns.UI.Ink(fontString, role)
 	role = role or "ink"
-	if not fontDefault[fontString] then
-		local r, g, b, a = fontString:GetTextColor()
-		fontDefault[fontString] = { r, g, b, a }
-	end
 	fonts[fontString] = role
 	PaintFont(fontString, role)
 end
@@ -76,41 +41,11 @@ function ns.UI.Tint(fontString, r, g, b)
 		return
 	end
 	fontString.zephyrTint = { r, g, b }
-	local role = fonts[fontString]
-	if role then
-		PaintFont(fontString, role)
-		return
-	end
-	if CurrentStyle() ~= "plain" then
-		fontString:SetTextColor(r, g, b)
-	end
+	PaintFont(fontString, fonts[fontString] or "ink")
 end
 
-function ns.UI.PaintBackground(frame)
-	local parchment = frame:CreateTexture(nil, "BACKGROUND")
-	parchment:SetPoint("TOPLEFT", 6, -6)
-	parchment:SetPoint("BOTTOMRIGHT", -6, 6)
-	parchment:SetTexture("Interface\\QuestFrame\\QuestBG")
-	parchment:SetTexCoord(0, 0.5859375, 0, 0.65625)
-
-	local plain = frame:CreateTexture(nil, "BACKGROUND")
-	plain:SetPoint("TOPLEFT", 6, -6)
-	plain:SetPoint("BOTTOMRIGHT", -6, 6)
-	plain:SetColorTexture(0, 0, 0, 0.35)
-	plain:Hide()
-
-	local border = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-	border:SetAllPoints()
-	border:SetFrameLevel((frame:GetFrameLevel() or 0) + 5)
-	border:EnableMouse(false)
-	border:SetBackdrop({
-		edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Gold-Border",
-		edgeSize = 24,
-	})
-
-	local parts = { parchment = parchment, border = border, plain = plain }
-	backgrounds[frame] = parts
-	ApplyBackground(parts)
+-- Pages sit on the settings window's own background; nothing is drawn behind them.
+function ns.UI.PaintBackground()
 end
 
 local function FitCanvas(frame)

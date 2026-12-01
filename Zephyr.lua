@@ -8,7 +8,7 @@ ns.DB_VERSION = 4
 local defaults = {
 	dbVersion = 4,
 	debug = false,
-	ui = { style = "parchment" },
+	ui = {},
 	loot = { enabled = true },
 	vendor = {
 		sellJunk = true,

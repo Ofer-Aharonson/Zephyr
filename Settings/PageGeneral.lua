@@ -1,22 +1,5 @@
 local _, ns = ...
 
-local function StyleName()
-	local ui = ns.db and ns.db.ui
-	if ui and ui.style == "plain" then
-		return "plain"
-	end
-	return "parchment"
-end
-
-local function SetStyle(style)
-	if type(ns.db.ui) ~= "table" then
-		ns.db.ui = {}
-	end
-	ns.db.ui.style = style
-	ns.UI.ApplyStyle()
-	ns.Settings:Refresh()
-end
-
 local function OutputChoices()
 	return {
 		{ key = "chat", text = "Chat" },
@@ -158,24 +141,6 @@ local function Build(canvas)
 		y = y - AddCheck(inner, checks[i], y, rows)
 	end
 
-	y = y - 8
-	y = y - ns.UI.Header(inner, "Look", y)
-	y = y - 6
-
-	local parchment = ns.UI.Button(inner, "Parchment", 176)
-	parchment:SetPoint("TOPLEFT", inner, "TOPLEFT", 8, y)
-	parchment:SetScript("OnClick", function()
-		SetStyle("parchment")
-	end)
-	local plain = ns.UI.Button(inner, "Plain", 176)
-	plain:SetPoint("LEFT", parchment, "RIGHT", 8, 0)
-	plain:SetScript("OnClick", function()
-		SetStyle("plain")
-	end)
-	canvas.parchmentButton = parchment
-	canvas.plainButton = plain
-	y = y - 22
-
 	y = y - 12
 	y = y - ns.UI.Header(inner, "Chat messages", y)
 	y = y - 6
@@ -223,15 +188,6 @@ local function Refresh(canvas)
 	if canvas.rows then
 		for i = 1, #canvas.rows do
 			canvas.rows[i]:Sync()
-		end
-	end
-	if canvas.parchmentButton then
-		if StyleName() == "plain" then
-			canvas.parchmentButton:SetText("Parchment")
-			canvas.plainButton:SetText("Plain (current)")
-		else
-			canvas.parchmentButton:SetText("Parchment (current)")
-			canvas.plainButton:SetText("Plain")
 		end
 	end
 	if canvas.outputDrops and ns.db then

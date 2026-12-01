@@ -4,7 +4,7 @@ Zephyr is a World of Warcraft: Forever addon (Interface 16001). `Zephyr.toc` lis
 
 ## Module pattern
 
-Every file starts with `local _, ns = ...`. `Zephyr.lua` also keeps the addon name (`local addonName, ns = ...`) so it can read its own metadata. Feature code hangs off `ns`. The files do not introduce their own globals. The names Zephyr assigns are the slash command (`SLASH_ZEPHYR1`, `SlashCmdList.ZEPHYR`), the saved variables, `StaticPopupDialogs` entries for its confirmations, `MerchantFrame.ZephyrRestock`, and `ClassTrainerFrame.ZephyrTrainAll`.
+Every file starts with `local _, ns = ...`. `Zephyr.lua` also keeps the addon name (`local addonName, ns = ...`) so it can read its own metadata. Feature code hangs off `ns`. The files avoid globals; the few Zephyr does write (slash command, saved variables, popup names) are listed under `globals` in `.luacheckrc`.
 
 Each feature is a table on `ns` with a `Start()` method. `Zephyr.lua` listens for `ADDON_LOADED` and `PLAYER_LOGIN`. On `ADDON_LOADED` for this addon it binds saved variables. On `PLAYER_LOGIN` it refreshes the cached toggles and calls `Start()` on each module that loaded, in this order: Loot, Vendor, Marks, Settings, Mail, Quest, Cinematic, Stand, Delete, Trainer, each inside a pcall so one failing module cannot stop the rest.
 
@@ -56,9 +56,9 @@ The settings UI lives in the `Settings` folder. `Settings/Core.lua` keeps the pa
 
 When `Settings.RegisterCanvasLayoutCategory` is present, the General page is registered as the Zephyr category and every other page is a subcategory (`RegisterCanvasLayoutSubcategory`), then `RegisterAddOnCategory`. `Open()` calls `Settings.OpenToCategory` with the category id, the category object, or the name `Zephyr`. When that API is missing and `InterfaceOptions_AddCategory` exists, the general panel is registered the old way and `Open()` calls `InterfaceOptionsFrame_OpenToCategory`.
 
-The pages are the about page, then Loot, Sell, Repair, Mail, Quests, Gossip, Cinematics, Stand, Delete, Debug, Restock, Lists, and Profiles. "Mark always-sell" sits on the Lists page. The Repair page has a "repair below" percent box. The panels paint the quest parchment texture and a gold dialog border.
+Pages: General (the feature toggles, chat message modes, quick panel button), Vendors (sell, repair and the repair threshold, bag marks, sell limit, last visit, preview), Lists, Restock, Profiles and About. Pages draw no background of their own; they sit on the game's settings window.
 
-Lists shows bag items, the keep list (`vendor.neverSell`), and the sell list (`vendor.alwaysSell`). Left-click a bag icon to keep it, right-click a bag icon to always sell it, right-click a link to remove it, or drop an item on the page. Restock stores `{ id, count }` rows. Profiles has a name box and New, Use, Copy, Delete, and Reset. Delete and removing a list row ask first through `StaticPopupDialogs` (`ZEPHYR_CONFIRM`, `ZEPHYR_REMOVE_LIST_ITEM`).
+Lists shows your bag items, the keep list (`vendor.neverSell`) and the sell list (`vendor.alwaysSell`), with a filter box. Left-click a bag icon to keep it, right-click to sell it (it moves off the other list), use the x or right-click a row to remove it, or drop an item on the page. Restock stores `{ id, count }` rows and shows how many you have. Profiles has a profile dropdown, create, copy, delete, reset, and text export/import (`Profiles.lua`, parsed by hand, never run as code).
 
 ## Modules
 

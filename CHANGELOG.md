@@ -13,7 +13,7 @@
 - A merchant that refuses one item no longer stops the rest from selling.
 - Selling that stops after 40 items now says so.
 - The toggle commands (`mail`, `quest`, `gossip`, `cinematic`, `stand`, `delete`, `debug`) refresh an open settings page.
-- The settings window is rebuilt: six pages instead of thirteen (General, Vendors, Lists, Restock, Profiles, About), each setting with a short description and tooltip, and a Parchment or Plain look.
+- The settings window is rebuilt: six pages instead of thirteen (General, Vendors, Lists, Restock, Profiles, About), each setting with a short description and tooltip, drawn on the game's own settings background.
 - Profiles page has a dropdown, create, copy, delete, reset, and export/import of a profile as text.
 - Lists page has a filter box, item icons, counts, an x button on every row, and moves an item between Keep and Sell.
 - Restock page shows icons, how many you have, and saves a count when you click away.
