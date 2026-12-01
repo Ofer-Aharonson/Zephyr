@@ -74,7 +74,7 @@ Lists shows bag items, the keep list (`vendor.neverSell`), and the sell list (`v
 | Cinematic | `Cinematic.lua` | Stops in-game movies and hides talking-head popups when that option is on (it starts off) |
 | Stand | `Stand.lua` | Dismounts or stands when loot, a flight, or an interact was refused; Welcoming Campfire (spell 1229739) keeps you seated |
 | Delete | `Delete.lua` | Confirms the delete popup for a poor-quality item on the cursor |
-| Settings | `Settings*.lua` | The options pages above |
+| Settings | `Settings/*.lua` | The options pages above |
 | Output, Stats | `Output.lua`, `Stats.lua` | Chat message modes, last-visit summaries, and the `/zephyr status` report |
 | Profiles | `Profiles.lua` | Export and import of a profile as text (hand-parsed, never run as code) |
 | QuickPanel, Compartment | `QuickPanel.lua`, `Compartment.lua` | The quick toggle panel and the addon-list entry |
