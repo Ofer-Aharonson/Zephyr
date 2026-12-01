@@ -1,0 +1,23 @@
+name: Lint
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+jobs:
+  luacheck:
+    name: Luacheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Luacheck
+        uses: lunarmodules/luacheck@v1
+        with:
+          args: .
+        # Non-blocking until the current warnings are clean.
+        # Remove continue-on-error once luacheck exits 0 so failures block the branch.
+        continue-on-error: true
