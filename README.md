@@ -4,7 +4,8 @@ Quality-of-life clicks for World of Warcraft: Forever. Zephyr takes the click yo
 
 Most options start on.
 
-Tested on Classic Beta (`Interface 16001`).
+The published code was last tested on Classic Beta (`Interface 16001`). Verification
+on the live World of Warcraft: Forever client is still needed.
 
 ## Features
 
@@ -42,9 +43,10 @@ Keep and always-sell lists are per character.
 
 ## Install
 
-1. Copy the `Zephyr` folder into `World of Warcraft\_classic_beta_\Interface\AddOns`.
-2. Restart the game or type `/reload`.
-3. Confirm Zephyr is enabled on the character-select addon list.
+1. In CurseForge, select the live World of Warcraft: Forever client and install Zephyr.
+2. For a manual install, copy the `Zephyr` folder into `Interface\AddOns` inside your
+   actual World of Warcraft: Forever client folder.
+3. Restart the game or type `/reload`, then confirm Zephyr is enabled on the character-select addon list.
 
 The folder name must be `Zephyr`, and it must contain `Zephyr.toc`.
 
@@ -88,7 +90,9 @@ Commands
 
 Known issue
 
-WoW Forever beta does not load saved settings after a reload. They work for the current session. Repair, Restock, Lists, and Profiles say so on the page. Please read this.
+SavedVariables not loading after a reload was reported as a beta issue. The live client
+must be checked before we can say whether it is resolved. Verify that your settings
+survive both `/reload` and a full game restart.
 
 ## License
 
