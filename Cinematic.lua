@@ -12,7 +12,7 @@ local function SkipCinematic()
 			ns:Debug("stop cinematic")
 			StopCinematic()
 		end
-	elseif CanCancelScene and CanCancelScene() then
+	elseif CanCancelScene and CanCancelScene() and CancelScene then
 		ns:Debug("cancel scene")
 		CancelScene()
 	end
@@ -22,7 +22,7 @@ local function SkipMovie()
 	if not ns.db.cinematic.enabled or ns:HoldSkip() then
 		return
 	end
-	if MovieFrame then
+	if MovieFrame and MovieFrame.Hide then
 		MovieFrame:Hide()
 		ns:Debug("hide movie")
 	end
@@ -50,9 +50,11 @@ local function HookTalkingHead()
 			HideTalkingHead(self)
 		end)
 	end
-	TalkingHeadFrame:HookScript("OnShow", function(self)
-		HideTalkingHead(self)
-	end)
+	if TalkingHeadFrame.HookScript then
+		TalkingHeadFrame:HookScript("OnShow", function(self)
+			HideTalkingHead(self)
+		end)
+	end
 end
 
 function Cinematic:Start()

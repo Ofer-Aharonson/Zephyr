@@ -66,7 +66,7 @@ function Stand:Start()
 			return
 		end
 		if Matches(mountErrors, message) then
-			if IsMounted and IsMounted() then
+			if IsMounted and IsMounted() and Dismount then
 				ns:Debug("dismount")
 				Dismount()
 			end
