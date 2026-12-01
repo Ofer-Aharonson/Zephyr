@@ -1,142 +1,212 @@
 local _, ns = ...
 
+local function AllProfiles()
+	local names = ns:ProfileNames()
+	local items = {}
+	for i = 1, #names do
+		items[#items + 1] = { key = names[i], text = names[i] }
+	end
+	return items
+end
+
+local function OtherProfiles()
+	local current = ns:CurrentProfile()
+	local names = ns:ProfileNames()
+	local items = {}
+	for i = 1, #names do
+		if names[i] ~= current then
+			items[#items + 1] = { key = names[i], text = names[i] }
+		end
+	end
+	return items
+end
+
 local function Build(canvas)
-	local anchor = CreateFrame("Frame", nil, canvas.inner)
-	anchor:SetPoint("TOPLEFT", canvas.inner, "TOPLEFT", 0, 0)
-	anchor:SetPoint("TOPRIGHT", canvas.inner, "TOPRIGHT", 0, 0)
-	anchor:SetHeight(160)
-	anchor.rows = {}
-	canvas.anchor = anchor
+	local inner = canvas.inner
+	local y = -8
 
-	local current = anchor:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-	current:SetPoint("TOPLEFT", 8, -10)
-	current:SetPoint("RIGHT", anchor, "RIGHT", -12, 0)
-	current:SetJustifyH("LEFT")
-	current:SetWordWrap(false)
-	ns.UI.Ink(current, "ink")
-	anchor.current = current
+	y = y - ns.UI.Header(inner, "This character", y)
+	y = y - 4
 
-	local box = CreateFrame("EditBox", nil, anchor, "InputBoxTemplate")
-	box:SetSize(180, 20)
-	box:SetPoint("TOPLEFT", 16, -32)
-	box:SetAutoFocus(false)
-	box:SetMaxLetters(50)
-	anchor.box = box
+	local profileLabel = inner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	profileLabel:SetPoint("TOPLEFT", 8, y)
+	profileLabel:SetText("Profile")
+	ns.UI.Ink(profileLabel, "ink")
 
-	local function TypedName()
-		return box:GetText() or ""
+	local profileDrop = ns.UI.Dropdown(inner, 220, {
+		items = AllProfiles,
+		empty = "No profiles",
+		onSelect = function(key)
+			ns:UseProfile(key)
+			if ns.Settings and ns.Settings.Refresh then
+				ns.Settings:Refresh()
+			end
+		end,
+	})
+	profileDrop:SetPoint("LEFT", profileLabel, "RIGHT", 12, 0)
+	canvas.profileDrop = profileDrop
+	y = y - 28
+
+	local explain = inner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	explain:SetPoint("TOPLEFT", 8, y)
+	explain:SetPoint("RIGHT", inner, "RIGHT", -12, 0)
+	explain:SetJustifyH("LEFT")
+	explain:SetJustifyV("TOP")
+	explain:SetWordWrap(true)
+	explain:SetHeight(48)
+	explain:SetText("New characters get their own profile, so keep, sell and restock lists are per character. Pick a shared profile here to share them.")
+	ns.UI.Ink(explain, "soft")
+	y = y - 54
+
+	y = y - ns.UI.Header(inner, "Create", y)
+	y = y - 4
+
+	local newBox = CreateFrame("EditBox", nil, inner, "InputBoxTemplate")
+	newBox:SetSize(180, 20)
+	newBox:SetPoint("TOPLEFT", 16, y)
+	newBox:SetAutoFocus(false)
+	newBox:SetMaxLetters(50)
+	local newButton = ns.UI.Button(inner, "New", 64)
+	newButton:SetPoint("LEFT", newBox, "RIGHT", 8, 0)
+	local function CreateNew()
+		if ns:NewProfile(newBox:GetText() or "") then
+			newBox:SetText("")
+			newBox:ClearFocus()
+		end
 	end
+	newButton:SetScript("OnClick", CreateNew)
+	newBox:SetScript("OnEnterPressed", function(self)
+		CreateNew()
+		self:ClearFocus()
+	end)
+	newBox:SetScript("OnEscapePressed", function(self)
+		self:ClearFocus()
+	end)
+	y = y - 32
 
-	local labels = { "New", "Use", "Copy", "Delete", "Reset" }
-	local buttons = {}
-	for i = 1, #labels do
-		local button = ns.UI.Button(anchor, labels[i], 64)
-		if i == 1 then
-			button:SetPoint("TOPLEFT", anchor, "TOPLEFT", 16, -58)
-		else
-			button:SetPoint("LEFT", buttons[i - 1], "RIGHT", 8, 0)
-		end
-		buttons[i] = button
-	end
+	y = y - ns.UI.Header(inner, "Copy settings from", y)
+	y = y - 4
 
-	buttons[1]:SetScript("OnClick", function()
-		if ns:NewProfile(TypedName()) then
-			box:SetText("")
-			box:ClearFocus()
+	local copyDrop = ns.UI.Dropdown(inner, 220, {
+		items = OtherProfiles,
+		empty = "No other profiles",
+	})
+	copyDrop:SetPoint("TOPLEFT", 8, y)
+	canvas.copyDrop = copyDrop
+	local copyButton = ns.UI.Button(inner, "Copy", 72)
+	copyButton:SetPoint("LEFT", copyDrop, "RIGHT", 8, 0)
+	copyButton:SetScript("OnClick", function()
+		local name = copyDrop:GetValue()
+		if type(name) ~= "string" or name == "" then
+			return
 		end
+		local current = ns:CurrentProfile()
+		ns.UI.Confirm("Replace the settings of " .. current .. " with those of " .. name .. "?", function()
+			ns:CopyProfile(name)
+		end)
 	end)
-	buttons[2]:SetScript("OnClick", function()
-		if ns:UseProfile(TypedName()) then
-			box:SetText("")
-			box:ClearFocus()
-		end
-	end)
-	buttons[3]:SetScript("OnClick", function()
-		if ns:CopyProfile(TypedName()) then
-			box:SetText("")
-			box:ClearFocus()
-		end
-	end)
-	buttons[4]:SetScript("OnClick", function()
-		local name = TypedName()
-		if name == "" or name == ns:CurrentProfile() then
+	y = y - 32
+
+	y = y - ns.UI.Header(inner, "Remove", y)
+	y = y - 4
+
+	local deleteDrop = ns.UI.Dropdown(inner, 220, {
+		items = OtherProfiles,
+		empty = "No other profiles",
+	})
+	deleteDrop:SetPoint("TOPLEFT", 8, y)
+	canvas.deleteDrop = deleteDrop
+	local deleteButton = ns.UI.Button(inner, "Delete", 72)
+	deleteButton:SetPoint("LEFT", deleteDrop, "RIGHT", 8, 0)
+	deleteButton:SetScript("OnClick", function()
+		local name = deleteDrop:GetValue()
+		if type(name) ~= "string" or name == "" or name == ns:CurrentProfile() then
 			return
 		end
 		ns.UI.Confirm("Delete the " .. name .. " profile?", function()
-			if ns:DeleteProfile(name) then
-				box:SetText("")
+			if ns:DeleteProfile(name) and ns.Settings and ns.Settings.Refresh then
 				ns.Settings:Refresh()
 			end
 		end)
 	end)
-	buttons[5]:SetScript("OnClick", function()
-		ns.UI.Confirm("Reset " .. ns:CurrentProfile() .. " to the defaults?", function()
+	y = y - 30
+
+	local resetButton = ns.UI.Button(inner, "Reset", 72)
+	resetButton:SetPoint("TOPLEFT", 8, y)
+	resetButton:SetScript("OnClick", function()
+		local current = ns:CurrentProfile()
+		ns.UI.Confirm("Reset " .. current .. " to the defaults?", function()
 			ns:ResetProfile()
 		end)
 	end)
+	y = y - 32
 
-	local hint = anchor:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-	hint:SetPoint("TOPLEFT", 8, -88)
-	hint:SetPoint("RIGHT", anchor, "RIGHT", -12, 0)
-	hint:SetJustifyH("LEFT")
-	hint:SetWordWrap(true)
-	hint:SetText("Click a name to fill the box. New starts from the defaults. Use switches to one that exists. Copy replaces this one. Delete removes a profile this character is not using. Reset restores the defaults here.")
-	ns.UI.Ink(hint, "soft")
-	anchor.hint = hint
-end
+	y = y - ns.UI.Header(inner, "Share", y)
+	y = y - 4
 
-local function EnsureRow(anchor, index)
-	local row = anchor.rows[index]
-	if row then
-		return row
-	end
-	row = CreateFrame("Button", nil, anchor)
-	row:SetHeight(22)
-	row.label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-	row.label:SetPoint("LEFT", 16, 0)
-	row.label:SetPoint("RIGHT", row, "RIGHT", -8, 0)
-	row.label:SetJustifyH("LEFT")
-	row.label:SetWordWrap(false)
-	row:SetScript("OnClick", function(self)
-		anchor.box:SetText(self.profileName or "")
-		anchor.box:ClearFocus()
+	local nameLabel = inner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	nameLabel:SetPoint("TOPLEFT", 8, y)
+	nameLabel:SetText("Name")
+	ns.UI.Ink(nameLabel, "ink")
+	local nameBox = CreateFrame("EditBox", nil, inner, "InputBoxTemplate")
+	nameBox:SetSize(180, 20)
+	nameBox:SetPoint("LEFT", nameLabel, "RIGHT", 12, 0)
+	nameBox:SetAutoFocus(false)
+	nameBox:SetMaxLetters(50)
+	nameBox:SetScript("OnEscapePressed", function(self)
+		self:ClearFocus()
 	end)
-	anchor.rows[index] = row
-	return row
+	canvas.importName = nameBox
+	y = y - 28
+
+	local exportButton = ns.UI.Button(inner, "Export", 80)
+	exportButton:SetPoint("TOPLEFT", 8, y)
+	exportButton:SetScript("OnClick", function()
+		ns.UI.TextPopup("Export profile", ns:ExportProfile(), { editable = false })
+	end)
+	local importButton = ns.UI.Button(inner, "Import", 80)
+	importButton:SetPoint("LEFT", exportButton, "RIGHT", 8, 0)
+	importButton:SetScript("OnClick", function()
+		ns.UI.TextPopup("Import profile", "", {
+			editable = true,
+			button = "Import",
+			onAccept = function(text)
+				local ok, message = ns:ImportProfile(text, nameBox:GetText() or "")
+				if message and message ~= "" then
+					ns:Print(message)
+				elseif ok then
+					ns:Print("Imported.")
+				else
+					ns:Print("Import failed.")
+				end
+			end,
+		})
+	end)
+	y = y - 28
+
+	local importHint = inner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	importHint:SetPoint("TOPLEFT", 8, y)
+	importHint:SetPoint("RIGHT", inner, "RIGHT", -12, 0)
+	importHint:SetJustifyH("LEFT")
+	importHint:SetWordWrap(true)
+	importHint:SetText("Leave the name blank to call the profile Imported.")
+	ns.UI.Ink(importHint, "soft")
+	y = y - 24
+
+	inner:SetHeight(-y + 16)
 end
 
 local function Refresh(canvas)
-	local anchor = canvas.anchor
-	if not anchor or not ns.db then
+	if not canvas.profileDrop or not ns.db then
 		return
 	end
-	anchor.current:SetText("This character uses " .. ns:CurrentProfile() .. ".")
-	local names = ns:ProfileNames()
-	local hintHeight = anchor.hint:GetStringHeight()
-	if not hintHeight or hintHeight < 14 then
-		hintHeight = 32
+	canvas.profileDrop:SetValue(ns:CurrentProfile())
+	if canvas.copyDrop then
+		canvas.copyDrop:Refresh()
 	end
-	local y = -88 - hintHeight - 8
-	for i = 1, #names do
-		local row = EnsureRow(anchor, i)
-		row.profileName = names[i]
-		row.label:SetText(names[i])
-		if names[i] == ns:CurrentProfile() then
-			ns.UI.Ink(row.label, "gold")
-		else
-			ns.UI.Ink(row.label, "ink")
-		end
-		row:ClearAllPoints()
-		row:SetPoint("TOPLEFT", anchor, "TOPLEFT", 0, y)
-		row:SetPoint("TOPRIGHT", anchor, "TOPRIGHT", -8, y)
-		row:Show()
-		y = y - 24
+	if canvas.deleteDrop then
+		canvas.deleteDrop:Refresh()
 	end
-	for i = #names + 1, #anchor.rows do
-		anchor.rows[i]:Hide()
-	end
-	anchor:SetHeight(-y + 8)
-	canvas.inner:SetHeight(anchor:GetHeight() + 12)
 end
 
 ns.Settings:AddPage({

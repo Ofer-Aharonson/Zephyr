@@ -26,6 +26,11 @@ local function PaintFont(fontString, role)
 		end
 		return
 	end
+	local tint = fontString.zephyrTint
+	if tint and CurrentStyle() ~= "plain" then
+		fontString:SetTextColor(tint[1], tint[2], tint[3])
+		return
+	end
 	local color = INK
 	if role == "soft" then
 		color = SOFT
@@ -64,6 +69,21 @@ function ns.UI.Ink(fontString, role)
 	end
 	fonts[fontString] = role
 	PaintFont(fontString, role)
+end
+
+function ns.UI.Tint(fontString, r, g, b)
+	if not fontString then
+		return
+	end
+	fontString.zephyrTint = { r, g, b }
+	local role = fonts[fontString]
+	if role then
+		PaintFont(fontString, role)
+		return
+	end
+	if CurrentStyle() ~= "plain" then
+		fontString:SetTextColor(r, g, b)
+	end
 end
 
 function ns.UI.PaintBackground(frame)
@@ -238,11 +258,22 @@ function ns.UI.NumberRow(parent, spec, y)
 	ns.UI.Ink(label, "ink")
 
 	local edit = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
-	edit:SetSize(44, 20)
+	local letters = spec.letters or 3
+	if type(letters) ~= "number" or letters < 1 then
+		letters = 3
+	elseif letters > 12 then
+		letters = 12
+	end
+	letters = math.floor(letters)
+	local boxWidth = 44
+	if letters > 3 then
+		boxWidth = 16 + letters * 8
+	end
+	edit:SetSize(boxWidth, 20)
 	edit:SetPoint("LEFT", label, "RIGHT", 8, 0)
 	edit:SetAutoFocus(false)
 	edit:SetNumeric(true)
-	edit:SetMaxLetters(3)
+	edit:SetMaxLetters(letters)
 
 	local suffix = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	suffix:SetPoint("LEFT", edit, "RIGHT", 8, 0)
@@ -350,4 +381,467 @@ function ns.UI.BagItems()
 		return a.itemID < b.itemID
 	end)
 	return bags
+end
+
+local DIALOG_BACKDROP = {
+	bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+	edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+	tile = true,
+	tileSize = 32,
+	edgeSize = 32,
+	insets = { left = 11, right = 12, top = 12, bottom = 11 },
+}
+
+local MENU_BACKDROP = {
+	bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+	edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+	tile = true,
+	tileSize = 16,
+	edgeSize = 16,
+	insets = { left = 5, right = 5, top = 5, bottom = 5 },
+}
+
+local openMenuClose
+
+local function MenuItems(spec)
+	local items = {}
+	if spec and type(spec.items) == "function" then
+		local result = spec.items()
+		if type(result) == "table" then
+			items = result
+		end
+	end
+	return items
+end
+
+function ns.UI.Dropdown(parent, width, spec)
+	spec = spec or {}
+	width = width or 160
+	local frame = CreateFrame("Frame", nil, parent)
+	frame:SetSize(width, 22)
+
+	local button = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+	button:SetAllPoints()
+	button:SetText("")
+	local hidden = button:GetFontString()
+	if hidden then
+		hidden:SetAlpha(0)
+	end
+
+	local label = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	label:SetPoint("LEFT", 10, 0)
+	label:SetPoint("RIGHT", -18, 0)
+	label:SetJustifyH("LEFT")
+	label:SetWordWrap(false)
+	ns.UI.Ink(label, "ink")
+
+	local glyph = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	glyph:SetPoint("RIGHT", -8, 0)
+	glyph:SetText("v")
+	ns.UI.Ink(glyph, "soft")
+
+	local selected
+	local list = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+	list:SetFrameStrata("FULLSCREEN_DIALOG")
+	list:SetBackdrop(MENU_BACKDROP)
+	list:EnableMouse(true)
+	list:SetClampedToScreen(true)
+	list:Hide()
+	list.rows = {}
+
+	local catcher = CreateFrame("Button", nil, UIParent)
+	catcher:SetAllPoints(UIParent)
+	catcher:SetFrameStrata("FULLSCREEN")
+	catcher:RegisterForClicks("AnyUp")
+	catcher:Hide()
+
+	local CloseList
+	CloseList = function()
+		if openMenuClose == CloseList then
+			openMenuClose = nil
+		end
+		list:Hide()
+		catcher:Hide()
+	end
+
+	local function EnsureMenuRow(index)
+		local row = list.rows[index]
+		if row then
+			return row
+		end
+		row = CreateFrame("Button", nil, list)
+		row:SetHeight(20)
+		row.hover = row:CreateTexture(nil, "BACKGROUND")
+		row.hover:SetAllPoints()
+		row.hover:SetColorTexture(1, 0.82, 0, 0.25)
+		row.hover:Hide()
+		row.text = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+		row.text:SetPoint("LEFT", 6, 0)
+		row.text:SetPoint("RIGHT", -6, 0)
+		row.text:SetJustifyH("LEFT")
+		row.text:SetWordWrap(false)
+		ns.UI.Ink(row.text, "gold")
+		row:SetScript("OnEnter", function(self)
+			self.hover:Show()
+		end)
+		row:SetScript("OnLeave", function(self)
+			self.hover:Hide()
+		end)
+		row:SetScript("OnHide", function(self)
+			self.hover:Hide()
+		end)
+		row:SetScript("OnClick", function(self)
+			if self.disabled or self.itemKey == nil then
+				CloseList()
+				return
+			end
+			selected = self.itemKey
+			label:SetText(self.text:GetText() or "")
+			CloseList()
+			if spec.onSelect then
+				spec.onSelect(self.itemKey)
+			end
+		end)
+		list.rows[index] = row
+		return row
+	end
+
+	local function ShowMenuRow(row, item, index, disabled)
+		row.disabled = disabled and true or false
+		if disabled then
+			row.itemKey = nil
+			row.text:SetText(spec.empty or "")
+			ns.UI.Ink(row.text, "soft")
+		else
+			row.itemKey = item and item.key or nil
+			row.text:SetText(item and item.text or "")
+			ns.UI.Ink(row.text, "gold")
+		end
+		row.hover:Hide()
+		row:ClearAllPoints()
+		row:SetPoint("TOPLEFT", 8, -8 - (index - 1) * 20)
+		row:SetPoint("RIGHT", list, "RIGHT", -8, 0)
+		row:Show()
+	end
+
+	local function FillMenu()
+		local items = MenuItems(spec)
+		local count = #items
+		if count < 1 then
+			ShowMenuRow(EnsureMenuRow(1), nil, 1, true)
+			count = 1
+		else
+			for i = 1, count do
+				ShowMenuRow(EnsureMenuRow(i), items[i], i, false)
+			end
+		end
+		for i = count + 1, #list.rows do
+			list.rows[i]:Hide()
+		end
+		list:SetWidth(width)
+		list:SetHeight(16 + count * 20)
+	end
+
+	local function OpenList()
+		if openMenuClose and openMenuClose ~= CloseList then
+			openMenuClose()
+		end
+		FillMenu()
+		openMenuClose = CloseList
+		list:ClearAllPoints()
+		list:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -2)
+		catcher:SetFrameStrata("FULLSCREEN")
+		list:SetFrameStrata("FULLSCREEN_DIALOG")
+		catcher:Show()
+		list:Show()
+		list:Raise()
+	end
+
+	catcher:SetScript("OnClick", CloseList)
+	list:SetScript("OnHide", function()
+		catcher:Hide()
+		if openMenuClose == CloseList then
+			openMenuClose = nil
+		end
+	end)
+
+	local watcher = frame
+	local steps = 0
+	while watcher and watcher ~= UIParent and steps < 8 do
+		if watcher.HookScript then
+			watcher:HookScript("OnHide", CloseList)
+		end
+		if not watcher.GetParent then
+			break
+		end
+		watcher = watcher:GetParent()
+		steps = steps + 1
+	end
+
+	button:SetScript("OnClick", function()
+		if list:IsShown() then
+			CloseList()
+		else
+			OpenList()
+		end
+	end)
+
+	function frame:SetValue(key)
+		selected = key
+		self:Refresh()
+	end
+
+	function frame:GetValue()
+		return selected
+	end
+
+	function frame:Refresh()
+		local items = MenuItems(spec)
+		local text = spec.empty or ""
+		local found = false
+		for i = 1, #items do
+			if items[i] and items[i].key == selected then
+				text = items[i].text or tostring(selected)
+				found = true
+				break
+			end
+		end
+		if not found then
+			selected = nil
+			text = spec.empty or ""
+		end
+		label:SetText(text)
+	end
+
+	frame:Refresh()
+	return frame
+end
+
+local textPopup
+
+local function FitEdit(edit)
+	local text = edit:GetText() or ""
+	local _, breaks = text:gsub("\n", "\n")
+	local height = (breaks + 1) * 14 + 12
+	if height < 180 then
+		height = 180
+	elseif height > 4000 then
+		height = 4000
+	end
+	edit:SetHeight(height)
+end
+
+local function TrackPopupEscape(popup)
+	if not UISpecialFrames then
+		return
+	end
+	_G.ZephyrTextPopup = popup
+	local found = false
+	for i = 1, #UISpecialFrames do
+		if UISpecialFrames[i] == "ZephyrTextPopup" then
+			found = true
+			break
+		end
+	end
+	if not found then
+		UISpecialFrames[#UISpecialFrames + 1] = "ZephyrTextPopup"
+	end
+end
+
+local function EnsureTextPopup()
+	if textPopup then
+		return textPopup
+	end
+	local popup = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+	popup:SetSize(480, 320)
+	popup:SetPoint("CENTER")
+	popup:SetFrameStrata("DIALOG")
+	popup:SetBackdrop(DIALOG_BACKDROP)
+	popup:EnableMouse(true)
+	popup:SetMovable(true)
+	popup:SetClampedToScreen(true)
+	popup:RegisterForDrag("LeftButton")
+	popup:SetScript("OnDragStart", function(self)
+		self:StartMoving()
+	end)
+	popup:SetScript("OnDragStop", function(self)
+		self:StopMovingOrSizing()
+	end)
+	if popup.SetToplevel then
+		popup:SetToplevel(true)
+	end
+
+	local close = ns.UI.Button(popup, "Close", 70)
+	close:SetPoint("TOPRIGHT", -16, -14)
+	close:SetScript("OnClick", function()
+		popup:Hide()
+	end)
+
+	popup.title = popup:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+	popup.title:SetPoint("TOPLEFT", 18, -16)
+	popup.title:SetPoint("RIGHT", close, "LEFT", -8, 0)
+	popup.title:SetJustifyH("LEFT")
+	popup.title:SetWordWrap(false)
+	ns.UI.Ink(popup.title, "gold")
+
+	local scroll = CreateFrame("ScrollFrame", nil, popup, "UIPanelScrollFrameTemplate")
+	scroll:SetPoint("TOPLEFT", 18, -46)
+	scroll:SetPoint("BOTTOMRIGHT", -32, 16)
+	popup.scroll = scroll
+
+	local edit = CreateFrame("EditBox", nil, scroll)
+	edit:SetMultiLine(true)
+	edit:SetAutoFocus(false)
+	edit:SetWidth(420)
+	edit:SetHeight(180)
+	edit:SetFontObject(ChatFontNormal or GameFontHighlight)
+	edit:SetTextInsets(6, 6, 6, 6)
+	edit:SetMaxLetters(999999)
+	edit:SetTextColor(1, 0.95, 0.82)
+	scroll:SetScrollChild(edit)
+	popup.edit = edit
+
+	edit:SetScript("OnEscapePressed", function()
+		popup:Hide()
+	end)
+	edit:SetScript("OnTextChanged", function(self)
+		if popup.editGuard then
+			return
+		end
+		if popup.readOnly then
+			popup.editGuard = true
+			self:SetText(popup.saved or "")
+			self:HighlightText()
+			popup.editGuard = false
+			return
+		end
+		FitEdit(self)
+	end)
+
+	local accept = ns.UI.Button(popup, "Import", 90)
+	accept:SetPoint("BOTTOMRIGHT", -16, 14)
+	accept:Hide()
+	accept:SetScript("OnClick", function()
+		local fn = popup.onAccept
+		local value = popup.edit:GetText() or ""
+		if fn then
+			fn(value)
+		end
+		popup:Hide()
+	end)
+	popup.accept = accept
+
+	popup:SetScript("OnShow", function(self)
+		TrackPopupEscape(self)
+		local w = self.scroll:GetWidth()
+		if w and w > 40 then
+			self.edit:SetWidth(w - 8)
+		end
+		FitEdit(self.edit)
+		self.edit:SetFocus()
+		if self.readOnly then
+			self.edit:HighlightText()
+		end
+	end)
+	popup:SetScript("OnHide", function(self)
+		self.edit:ClearFocus()
+		if _G.ZephyrTextPopup == self then
+			_G.ZephyrTextPopup = nil
+		end
+	end)
+
+	textPopup = popup
+	popup:Hide()
+	return popup
+end
+
+function ns.UI.TextPopup(title, text, spec)
+	spec = spec or {}
+	local popup = EnsureTextPopup()
+	popup.readOnly = not spec.editable
+	popup.saved = text or ""
+	popup.onAccept = spec.onAccept
+	popup.title:SetText(title or "")
+	popup.editGuard = true
+	popup.edit:SetText(popup.saved)
+	popup.edit:SetTextColor(1, 0.95, 0.82)
+	popup.editGuard = false
+	FitEdit(popup.edit)
+	if spec.editable and spec.button then
+		popup.accept:SetText(spec.button)
+		popup.accept:Show()
+		popup.scroll:SetPoint("BOTTOMRIGHT", -32, 46)
+	else
+		popup.accept:Hide()
+		popup.scroll:SetPoint("BOTTOMRIGHT", -32, 16)
+	end
+	popup:Show()
+	return popup
+end
+
+function ns.UI.SearchBox(parent, width, onChange)
+	local edit = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
+	edit:SetSize(width or 160, 20)
+	edit:SetAutoFocus(false)
+	edit:SetMaxLetters(60)
+
+	local hint = edit:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+	hint:SetPoint("LEFT", 6, 0)
+	hint:SetText("Filter")
+	hint:SetTextColor(0.5, 0.5, 0.5)
+
+	local ready = false
+	local function UpdateHint()
+		if edit:GetText() == "" and not edit:HasFocus() then
+			hint:Show()
+		else
+			hint:Hide()
+		end
+	end
+
+	edit:SetScript("OnTextChanged", function(self, user)
+		UpdateHint()
+		if not ready or self.zephyrSilent then
+			return
+		end
+		if user == false then
+			return
+		end
+		if onChange then
+			onChange(self:GetText() or "")
+		end
+	end)
+	edit:SetScript("OnEditFocusGained", UpdateHint)
+	edit:SetScript("OnEditFocusLost", UpdateHint)
+	edit:SetScript("OnEnterPressed", function(self)
+		self:ClearFocus()
+	end)
+	edit:SetScript("OnEscapePressed", function(self)
+		self:ClearFocus()
+	end)
+	ready = true
+	UpdateHint()
+	return edit
+end
+
+function ns.UI.ItemIcon(button, itemID)
+	local icon = button.icon
+	if not icon then
+		icon = button:CreateTexture(nil, "ARTWORK")
+		icon:SetAllPoints()
+		button.icon = icon
+	end
+	local texture
+	if itemID and C_Item and C_Item.GetItemIconByID then
+		texture = C_Item.GetItemIconByID(itemID)
+	end
+	if (not texture or texture == "" or texture == 0) and itemID and C_Item and C_Item.GetItemInfoInstant then
+		local _, _, _, _, file = C_Item.GetItemInfoInstant(itemID)
+		texture = file
+	end
+	if not texture or texture == "" or texture == 0 then
+		texture = "Interface\\Icons\\INV_Misc_QuestionMark"
+	end
+	icon:SetTexture(texture)
+	icon:Show()
 end
