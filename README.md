@@ -45,7 +45,7 @@ Keep and always-sell lists are per character.
 
 1. In CurseForge, select the live World of Warcraft: Forever client and install Zephyr.
 2. For a manual install, copy the `Zephyr` folder into `Interface\AddOns` inside your
-   actual World of Warcraft: Forever client folder.
+   World of Warcraft: Forever client folder you launch.
 3. Restart the game or type `/reload`, then confirm Zephyr is enabled on the character-select addon list.
 
 The folder name must be `Zephyr`, and it must contain `Zephyr.toc`.
