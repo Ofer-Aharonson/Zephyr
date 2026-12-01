@@ -36,7 +36,7 @@ local function AffordableCount()
 		if canBuy then
 			count = count + 1
 			moneyLeft = moneyLeft - cost
-		elseif cost > moneyLeft and select(2, GetTrainerServiceInfo(index)) == "available" then
+		elseif cost > moneyLeft and GetTrainerServiceInfo and select(2, GetTrainerServiceInfo(index)) == "available" then
 			break
 		end
 	end
@@ -55,7 +55,7 @@ local function TotalAffordable()
 			count = count + 1
 			total = total + cost
 			moneyLeft = moneyLeft - cost
-		elseif cost > moneyLeft and select(2, GetTrainerServiceInfo(index)) == "available" then
+		elseif cost > moneyLeft and GetTrainerServiceInfo and select(2, GetTrainerServiceInfo(index)) == "available" then
 			break
 		end
 	end
@@ -73,7 +73,7 @@ local function CoinString(amount)
 end
 
 local function TrainAll()
-	if not GetNumTrainerServices or not BuyTrainerService then
+	if not GetNumTrainerServices or not BuyTrainerService or not GetTrainerServiceInfo then
 		return
 	end
 	local moneyLeft = GetMoney and GetMoney() or 0
@@ -101,19 +101,24 @@ local function HookTrainer()
 	button:SetSize(96, 22)
 	button:SetPoint("RIGHT", ClassTrainerTrainButton, "LEFT", -4, 0)
 	button:SetText("Train all")
-	StaticPopupDialogs["ZEPHYR_TRAIN_ALL"] = {
-		text = "Train %s skills for %s?",
-		button1 = YES,
-		button2 = NO,
-		OnAccept = TrainAll,
-		timeout = 0,
-		whileDead = false,
-		hideOnEscape = true,
-		preferredIndex = 3,
-	}
+	if StaticPopupDialogs then
+		StaticPopupDialogs["ZEPHYR_TRAIN_ALL"] = {
+			text = "Train %s skills for %s?",
+			button1 = YES,
+			button2 = NO,
+			OnAccept = TrainAll,
+			timeout = 0,
+			whileDead = false,
+			hideOnEscape = true,
+			preferredIndex = 3,
+		}
+	end
 	button:SetScript("OnClick", function()
 		local count, total = TotalAffordable()
 		if count < 1 then
+			return
+		end
+		if not StaticPopup_Show or not StaticPopupDialogs or not StaticPopupDialogs["ZEPHYR_TRAIN_ALL"] then
 			return
 		end
 		StaticPopup_Show("ZEPHYR_TRAIN_ALL", count, CoinString(total))
@@ -121,7 +126,10 @@ local function HookTrainer()
 	ClassTrainerFrame.ZephyrTrainAll = button
 
 	local function Refresh()
-		if not ClassTrainerFrame.ZephyrTrainAll then
+		if not ClassTrainerFrame or not ClassTrainerFrame.ZephyrTrainAll then
+			return
+		end
+		if not button or not button.SetEnabled then
 			return
 		end
 		local count = AffordableCount()
@@ -131,7 +139,9 @@ local function HookTrainer()
 	if ClassTrainerFrame_Update then
 		hooksecurefunc("ClassTrainerFrame_Update", Refresh)
 	end
-	ClassTrainerFrame:HookScript("OnShow", Refresh)
+	if ClassTrainerFrame.HookScript then
+		ClassTrainerFrame:HookScript("OnShow", Refresh)
+	end
 	Refresh()
 end
 

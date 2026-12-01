@@ -124,9 +124,15 @@ local function QuestWantsGold()
 end
 
 local function SelectGossipQuests()
+	if not C_GossipInfo or not C_GossipInfo.GetActiveQuests then
+		return false
+	end
 	local active = GossipTable(C_GossipInfo.GetActiveQuests)
 	for _, quest in ipairs(active) do
 		if quest.isComplete and quest.questID then
+			if not C_GossipInfo.SelectActiveQuest then
+				return true
+			end
 			ns:Debug("gossip select complete quest " .. quest.questID)
 			C_GossipInfo.SelectActiveQuest(quest.questID)
 			return true
@@ -139,6 +145,9 @@ local function SelectSingleGossip()
 	if not ns.db.gossip.enabled then
 		return
 	end
+	if not C_GossipInfo then
+		return
+	end
 	local options = GossipTable(C_GossipInfo.GetOptions)
 	local available = GossipTable(C_GossipInfo.GetAvailableQuests)
 	local active = GossipTable(C_GossipInfo.GetActiveQuests)
@@ -147,12 +156,15 @@ local function SelectSingleGossip()
 	end
 	local option = options[1]
 	if not IsSafeService(option) then
-		ns:Debug("gossip left up")
+		local icon = option.icon or option.overrideIconID
+		ns:Debug("gossip left up: " .. tostring(option.name) .. " type=" .. tostring(option.type) .. " icon=" .. tostring(icon))
 		return
 	end
 	if option.gossipOptionID then
-		ns:Debug("gossip select service " .. option.gossipOptionID)
-		C_GossipInfo.SelectOption(option.gossipOptionID)
+		if C_GossipInfo.SelectOption then
+			ns:Debug("gossip select service " .. option.gossipOptionID)
+			C_GossipInfo.SelectOption(option.gossipOptionID)
+		end
 	elseif GossipFrame and GossipFrame.SelectGossipOption then
 		GossipFrame:SelectGossipOption(1)
 	end
@@ -174,6 +186,9 @@ end
 
 local function OnGreeting()
 	if not ns.db.quest.enabled or ns:HoldSkip() or goldStop then
+		return
+	end
+	if not GetNumActiveQuests or not GetActiveTitle or not SelectActiveQuest then
 		return
 	end
 	for i = 1, GetNumActiveQuests() do
@@ -203,7 +218,7 @@ local function OnProgress()
 		ns:Debug("quest left up: costs gold")
 		return
 	end
-	if IsQuestCompletable and IsQuestCompletable() then
+	if IsQuestCompletable and CompleteQuest and IsQuestCompletable() then
 		ns:Debug("complete quest progress")
 		CompleteQuest()
 	end
@@ -216,6 +231,9 @@ local function OnComplete()
 	if QuestWantsGold() then
 		goldStop = true
 		ns:Debug("quest left up: costs gold")
+		return
+	end
+	if not GetNumQuestChoices or not GetQuestReward then
 		return
 	end
 	local choices = GetNumQuestChoices() or 0

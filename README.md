@@ -14,7 +14,7 @@ Tested on the live World of Warcraft: Forever client (`Interface 16001`).
 - **Mark always-sell** — puts a coin on items you added to the always-sell list
 - **Open mail** — takes gold and attachments; leaves COD mail
 - **Quests** — hands in a finished quest, including one reward. A new quest or a party-shared quest stays on screen
-- **Single gossip** — clicks a lone vendor, binder, flight master, trainer, bank, or inn. A story line stays up. A flight master opens the map and does not pick the destination
+- **Single gossip** — clicks a lone vendor, binder, trainer, bank, or inn. A story line stays up. A flight master stays up and Zephyr never picks the destination
 - **Skip cinematics** — starts off for a new character. Stops in-game movies and talking-head popups. Shift leaves a talking head up
 - **Dismount and stand** — stands when loot, a flight, or an interact was refused. Camp rest keeps you seated
 - **Confirm grey deletes** — clicks OK when you destroy a poor-quality item
@@ -28,10 +28,14 @@ The options screen is the door. The page inside is a ledger on quest parchment. 
 ## Commands
 
 ```
-/zephyr
+/zephyr            (opens the quick panel)
+/zephyr help
 /zephyr settings
 /zephyr loot|sell|repair|mail|quest|gossip|cinematic|stand|delete
-/zephyr debug|marks|lists
+/zephyr debug|marks|keepmarks|lists
+/zephyr status|last|preview
+/zephyr output <sell|repair|restock|mail|info> <chat|float|off>
+/zephyr selllimit <gold>
 /zephyr keep [link|id]
 /zephyr unkeep [link|id]
 /zephyr sellitem [link|id]

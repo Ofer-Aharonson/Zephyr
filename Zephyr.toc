@@ -13,6 +13,9 @@
 ## X-Website: https://www.curseforge.com/wow/addons/zephyr
 
 Zephyr.lua
+Output.lua
+Stats.lua
+Profiles.lua
 Loot.lua
 Vendor.lua
 Marks.lua
@@ -22,4 +25,13 @@ Trainer.lua
 Cinematic.lua
 Stand.lua
 Delete.lua
-Settings.lua
+Settings\UI.lua
+Settings\Core.lua
+Settings\PageGeneral.lua
+Settings\PageVendors.lua
+Settings\PageLists.lua
+Settings\PageRestock.lua
+Settings\PageProfiles.lua
+Settings\PageAbout.lua
+QuickPanel.lua
+Compartment.lua

@@ -13,6 +13,18 @@
 - A merchant that refuses one item no longer stops the rest from selling.
 - Selling that stops after 40 items now says so.
 - The toggle commands (`mail`, `quest`, `gossip`, `cinematic`, `stand`, `delete`, `debug`) refresh an open settings page.
+- The settings window is rebuilt: six pages instead of thirteen (General, Vendors, Lists, Restock, Profiles, About), each setting with a short description and tooltip, and a Parchment or Plain look.
+- Profiles page has a dropdown, create, copy, delete, reset, and export/import of a profile as text.
+- Lists page has a filter box, item icons, counts, an x button on every row, and moves an item between Keep and Sell.
+- Restock page shows icons, how many you have, and saves a count when you click away.
+- `/zephyr` opens a quick panel with the main toggles. `/zephyr help` prints the commands. There is also an entry in the addon list.
+- `/zephyr status` prints version, client build, profile and feature state for bug reports; the About page has a Copy debug info button.
+- `/zephyr last` and the Vendors page show what the last vendor and mail visits did.
+- Chat messages for selling, repairs, restocking and mail can be chat, floating text or off (`/zephyr output`).
+- Bag marks: an optional check mark on keep-list items, with a choice of corner and size.
+- A Preview button at the merchant shows what would be sold. A sell limit skips always-sell items worth more than the gold amount you set (`/zephyr selllimit`).
+- Loot windows get a 2.5 second safety timer so loot is never left hidden. Missing Blizzard frames no longer cause errors.
+- Flight master wording corrected: a flight master stays up and Zephyr never picks a destination.
 
 # 1.1.1 - Release
 
