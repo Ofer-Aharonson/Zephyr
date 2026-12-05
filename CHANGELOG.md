@@ -1,4 +1,19 @@
-# Zephyr Changelog - 1.3.0 - Release
+# Zephyr Changelog - 1.4.0 - Release
+
+Number keys for NPC dialogs.
+
+## New
+
+- **Number keys in dialogs:** press 1 to 9 to pick that line at an NPC or a quest giver. Each line gets its number in front, so you can see which key to press. The numpad works too.
+- It starts off. Turn it on under **Questing** in the settings, or with `/zephyr keys`. The setting is saved per profile.
+- A key with no matching line still goes to your action bar. Nothing happens in combat, or while Shift, Ctrl or Alt is held.
+- Accepting a quest and picking a reward stay a click.
+
+## For bug reports
+
+- `/zephyr keycheck` shows whether the number keys are on and which lines they see.
+
+# 1.3.0 - Release
 
 The big one. A new settings window, a lot of new extras, and every extra can be switched off.
 
