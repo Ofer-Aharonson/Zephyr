@@ -54,36 +54,44 @@ end
 -- between clients, so both the scroll-list and the named-button layouts are tried.
 local function CollectButtons()
 	local list = {}
+	local layout = "no window"
 	if GossipUp() then
 		local panel = GossipFrame.GreetingPanel
 		local box = panel and panel.ScrollBox
 		if box and box.ForEachFrame then
+			layout = "gossip scroll list"
 			box:ForEachFrame(function(button)
 				Add(list, button)
 			end)
 		else
+			layout = "gossip named buttons"
 			AddNamed(list, "GossipTitleButton")
 		end
 	elseif GreetingUp() then
 		local pool = QuestFrameGreetingPanel.titleButtonPool
 		if pool and pool.EnumerateActive then
+			layout = "quest button pool"
 			for button in pool:EnumerateActive() do
 				Add(list, button)
 			end
 		else
+			layout = "quest named buttons"
 			AddNamed(list, "QuestTitleButton")
 		end
 	end
 	table.sort(list, ByTop)
-	return list
+	return list, layout
 end
 
+local lastError
+
 local function Buttons()
-	local ok, list = pcall(CollectButtons)
+	local ok, list, layout = pcall(CollectButtons)
 	if ok and type(list) == "table" then
-		return list
+		return list, layout
 	end
-	return {}
+	lastError = tostring(list)
+	return {}, "lookup failed"
 end
 
 local function GossipTable(getter)
@@ -175,11 +183,30 @@ local function LabelButtons()
 	end
 end
 
+-- /zephyr keycheck: what the shortcut sees right now, for when it does not work.
+function Keys:Report()
+	local lines = {}
+	lines[#lines + 1] = "keys " .. (Enabled() and "on" or "off (turn on with /zephyr keys)")
+		.. "  combat " .. (InCombatLockdown() and "yes" or "no")
+		.. "  started " .. (self.catcher and "yes" or "no")
+	local buttons, layout = Buttons()
+	lines[#lines + 1] = "window: " .. tostring(layout) .. "  lines found: " .. #buttons
+	for index = 1, math.min(#buttons, 9) do
+		local button = buttons[index]
+		lines[#lines + 1] = "  " .. index .. ": " .. tostring(button.GetText and button:GetText())
+	end
+	if lastError then
+		lines[#lines + 1] = "last error: " .. lastError
+	end
+	return lines
+end
+
 function Keys:Start()
 	local catcher = CreateFrame("Frame", nil, UIParent)
 	catcher:Hide()
 	catcher:SetFrameStrata("DIALOG")
 	catcher:EnableKeyboard(true)
+	self.catcher = catcher
 	catcher:SetPropagateKeyboardInput(true)
 
 	catcher:SetScript("OnKeyDown", function(frame, key)
@@ -194,6 +221,7 @@ function Keys:Start()
 			if ok then
 				handled = result and true or false
 			else
+				lastError = tostring(result)
 				geterrorhandler()(result)
 			end
 		end
@@ -212,7 +240,10 @@ function Keys:Start()
 			return
 		end
 		if Enabled() then
-			pcall(LabelButtons)
+			local ok, err = pcall(LabelButtons)
+			if not ok then
+				lastError = tostring(err)
+			end
 		end
 	end)
 
