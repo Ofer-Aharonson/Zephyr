@@ -24,6 +24,7 @@ Tooltip.lua
 Marks.lua
 Mail.lua
 Quest.lua
+GossipKeys.lua
 Trainer.lua
 Cinematic.lua
 Stand.lua

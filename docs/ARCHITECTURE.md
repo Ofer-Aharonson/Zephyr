@@ -70,6 +70,7 @@ Lists shows your bag items, the keep list (`vendor.neverSell`) and the sell list
 | Marks | `Marks.lua` | Draws a coin on bag slots that are on always-sell and not on the keep list |
 | Mail | `Mail.lua` | Takes inbox gold and attachments, leaves COD and GM mail, and stops if an attachment does not move or the bag is full |
 | Quest | `Quest.lua` | Turns in a finished quest with at most one reward when it costs no gold, and clicks one safe gossip service |
+| GossipKeys | `GossipKeys.lua` | Off by default. Number keys 1 to 9 click that line in the gossip window or a quest giver's list, out of combat, and the lines are numbered |
 | Trainer | `Trainer.lua` | Adds Train all beside Train and asks, with the skill count and the cost, before it buys |
 | Cinematic | `Cinematic.lua` | Stops in-game movies and hides talking-head popups when that option is on (it starts off) |
 | Stand | `Stand.lua` | Dismounts or stands when loot, a flight, or an interact was refused; Welcoming Campfire (spell 1229739) keeps you seated |

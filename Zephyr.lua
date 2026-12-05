@@ -26,7 +26,7 @@ local defaults = {
 	},
 	mail = { enabled = true },
 	quest = { enabled = true },
-	gossip = { enabled = true },
+	gossip = { enabled = true, keys = false },
 	cinematic = { enabled = false },
 	stand = { enabled = true },
 	delete = { enabled = true },
@@ -513,13 +513,14 @@ local function PrintHelp()
 	ns:Print("debug: " .. (ns.db.debug and "on" or "off") .. "  marks: " .. (ns.db.vendor.bagMarks and "on" or "off"))
 	ns:Print("mail " .. (ns.db.mail.enabled and "on" or "off")
 		.. "  quest " .. (ns.db.quest.enabled and "on" or "off")
-		.. "  gossip " .. (ns.db.gossip.enabled and "on" or "off"))
+		.. "  gossip " .. (ns.db.gossip.enabled and "on" or "off")
+		.. "  keys " .. (ns.db.gossip.keys and "on" or "off"))
 	ns:Print("cinematic " .. (ns.db.cinematic.enabled and "on" or "off"))
 	ns:Print("stand " .. (ns.db.stand.enabled and "on" or "off")
 		.. "  delete " .. (ns.db.delete.enabled and "on" or "off"))
 	ns:Print("keep " .. CountKeys(ns.db.vendor.neverSell) .. "  sellitem " .. CountKeys(ns.db.vendor.alwaysSell))
 	ns:Print("/zephyr opens the quick panel")
-	ns:Print("/zephyr loot|sell|repair|mail|quest|gossip|cinematic|stand|delete")
+	ns:Print("/zephyr loot|sell|repair|mail|quest|gossip|keys|cinematic|stand|delete")
 	ns:Print("/zephyr debug|marks|lists|settings")
 	ns:Print("/zephyr keep|unkeep|sellitem|unsell [link|id]")
 	ns:Print("/zephyr output <sell|repair|restock|mail|info> <chat|float|off>")
@@ -606,6 +607,10 @@ SlashCmdList.ZEPHYR = function(msg)
 		gossip = function()
 			ns.db.gossip.enabled = not ns.db.gossip.enabled
 			return "gossip", ns.db.gossip.enabled
+		end,
+		keys = function()
+			ns.db.gossip.keys = not ns.db.gossip.keys
+			return "keys", ns.db.gossip.keys
 		end,
 		cinematic = function()
 			ns.db.cinematic.enabled = not ns.db.cinematic.enabled
@@ -815,6 +820,7 @@ loader:SetScript("OnEvent", function(_, event)
 		SafeStart(ns.Settings)
 		SafeStart(ns.Mail)
 		SafeStart(ns.Quest)
+		SafeStart(ns.GossipKeys)
 		SafeStart(ns.Cinematic)
 		SafeStart(ns.Stand)
 		SafeStart(ns.Delete)
