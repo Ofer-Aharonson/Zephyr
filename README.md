@@ -15,6 +15,7 @@ Tested on the live World of Warcraft: Forever client (`Interface 16001`).
 - **Open mail** — takes gold and attachments; leaves COD mail
 - **Quests** — hands in a finished quest, including one reward. A new quest or a party-shared quest stays on screen
 - **Single gossip** — clicks a lone vendor, binder, trainer, bank, or inn. A story line stays up. A flight master stays up and Zephyr never picks the destination
+- **Number keys in dialogs** — starts off. Press 1 to 9 to pick that line at an NPC or quest giver; the lines get numbers. Out of combat only. Accepting a quest and picking a reward stay a click
 - **Skip cinematics** — starts off for a new character. Stops in-game movies and talking-head popups. Shift leaves a talking head up
 - **Dismount and stand** — stands when loot, a flight, or an interact was refused. Camp rest keeps you seated
 - **Confirm grey deletes** — clicks OK when you destroy a poor-quality item
@@ -44,7 +45,7 @@ Pages are grouped by what you are doing: **Zephyr** (what it did this session, q
 /zephyr            (opens the quick panel)
 /zephyr help
 /zephyr settings
-/zephyr loot|sell|repair|mail|quest|gossip|cinematic|stand|delete
+/zephyr loot|sell|repair|mail|quest|gossip|keys|cinematic|stand|delete
 /zephyr debug|marks|keepmarks|lists
 /zephyr status|last|preview|session|log|lootlog|tooltip
 /zephyr output <sell|repair|restock|mail|info> <chat|float|off>
