@@ -735,6 +735,15 @@ SlashCmdList.ZEPHYR = function(msg)
 		return
 	end
 
+	if cmd == "keycheck" then
+		if ns.GossipKeys and ns.GossipKeys.Report then
+			ns:PrintLines(ns.GossipKeys:Report())
+		else
+			ns:Print("Number keys are not loaded. Quit the game fully and start it again.")
+		end
+		return
+	end
+
 	if cmd == "tooltip" then
 		ns.db.vendor.tooltip = not ns.db.vendor.tooltip
 		ns:OnOptionsChanged()
