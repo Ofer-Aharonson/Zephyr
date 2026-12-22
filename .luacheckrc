@@ -13,7 +13,6 @@ globals = {
 	"SLASH_ZEPHYR1",
 	"ZephyrDB",
 	"ZephyrProfilesDB",
-	"ZephyrTextPopup",
 	"UISpecialFrames",
 	"StaticPopupDialogs",
 	"MerchantFrame",
@@ -69,6 +68,7 @@ read_globals = {
 	"LOOT_ITEM_SELF",
 	"LOOT_ITEM_SELF_MULTIPLE",
 	"UnitExists",
+	"UnitIsAFK",
 	"UnitIsDead",
 	"ChatFontNormal",
 	"GameFontHighlight",
@@ -157,6 +157,9 @@ read_globals = {
 	"GetNumLootItems",
 	"GetNumQuestChoices",
 	"GetNumTrainerServices",
+	"GetNumQuestItems",
+	"GetQuestItemInfo",
+	"GetQuestItemLink",
 	"GetQuestMoneyToGet",
 	"GetQuestReward",
 	"GetRealmName",
@@ -173,6 +176,7 @@ read_globals = {
 	"IsMounted",
 	"IsQuestCompletable",
 	"IsShiftKeyDown",
+	"ITEM_QUALITY_COLORS",
 	"LootFrame",
 	"LootSlot",
 	"LootSlotHasItem",
@@ -209,3 +213,11 @@ read_globals = {
 	"wipe",
 	"YES",
 }
+
+-- The tests replace WoW globals with fakes and run on plain Lua 5.1.
+files["tests"] = {
+	std = "lua51",
+	globals = { "_G", "ZephyrProfilesDB", "BankFrame", "C_GossipInfo", "C_Item", "Enum", "ZephyrFindWindow", "arg" },
+}
+
+exclude_files = { "docs" }

@@ -15,6 +15,14 @@ In a group with master loot or round robin, the window stays up and Zephyr only 
 - Items on your Keep list are never sold. Non-grey items sell only if they're on your Sell list.
 - If chat says it stopped after 40 items, talk to the merchant again.
 
+## Some mail is still in the mailbox
+
+Zephyr says why in chat. COD mail always stays. With full bags the items stay and the gold is taken. An item you can't carry more of stays, and the rest is taken.
+
+## It didn't restock everything
+
+Chat says what is still short and why: the merchant ran out, you ran out of gold, or your gold floor was reached.
+
 ## Zephyr isn't in my addon list
 
 The folder has to be called `Zephyr` and sit in `Interface\AddOns` of the Forever client you actually launch, with `Zephyr.toc` directly inside it. Then tick it on the AddOns list at character select. After installing or updating, restart the game rather than using `/reload`.

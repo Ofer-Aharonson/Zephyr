@@ -68,6 +68,14 @@ ns.Layout:Page("vendors", "Vendors and mail", {
 
 	{ header = "Restocking" },
 	{ note = "Zephyr buys back up to the amounts on your Restock page whenever you open a merchant that sells them.", height = 30 },
+	{ number = { label = "Gold floor", min = 0, max = 100000, letters = 6,
+		suffix = "gold. Restocking never takes you below this. 0 means no floor.",
+		get = function()
+			return math.floor(ns:GoldFloor() / 10000)
+		end,
+		set = function(value)
+			ns.db.vendor.restock.keepGold = math.floor((tonumber(value) or 0) * 10000)
+		end } },
 
 	{ header = "Mailbox" },
 	{ check = { name = "Open mail", desc = "Takes gold and attachments from your mailbox.", never = "Leaves COD mail alone.",
@@ -77,6 +85,12 @@ ns.Layout:Page("vendors", "Vendors and mail", {
 		set = function(value)
 			ns.db.mail.enabled = value
 		end } },
+	{ module = "altmail" },
+	{ buttons = { { text = "Mail on all characters", width = 180, onClick = function()
+		ns.Modules:HandleCommand("mailbox", "")
+	end, shown = function()
+		return ns:ModuleOn("altmail")
+	end } } },
 
 	{ header = "Last visit" },
 	{ text = VisitText, height = 40 },

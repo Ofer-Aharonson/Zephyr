@@ -5,40 +5,23 @@ local _, ns = ...
 
 local POOR = (Enum and Enum.ItemQuality and Enum.ItemQuality.Poor) or 0
 local TRADE_GOODS = (Enum and Enum.ItemClass and Enum.ItemClass.Tradegoods) or 7
-local DEPOSIT_PACE = 0.15
-local DEPOSIT_MAX = 80
-
-local function BagIDs()
-	local ids = {}
-	for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4 do
-		ids[#ids + 1] = bag
-	end
-	return ids
-end
 
 local function BagWorth()
 	local total, junk, junkItems = 0, 0, 0
-	if not C_Container or not C_Container.GetContainerItemInfo then
-		return total, junk, junkItems
-	end
-	local bags = BagIDs()
-	for i = 1, #bags do
-		local slots = C_Container.GetContainerNumSlots(bags[i]) or 0
-		for slot = 1, slots do
-			local info = C_Container.GetContainerItemInfo(bags[i], slot)
-			if info and info.itemID and not info.hasNoValue then
-				local _, _, quality, _, _, _, _, _, _, _, price = C_Item.GetItemInfo(info.hyperlink or info.itemID)
-				if price and price > 0 then
-					local value = price * (info.stackCount or 1)
-					total = total + value
-					if (quality or info.quality) == POOR then
-						junk = junk + value
-						junkItems = junkItems + (info.stackCount or 1)
-					end
-				end
+	ns.Containers.Each(ns.Containers.BagIDs(), function(_, _, info)
+		if info.hasNoValue then
+			return
+		end
+		local _, _, quality, _, _, _, _, _, _, _, price = C_Item.GetItemInfo(info.hyperlink or info.itemID)
+		if price and price > 0 then
+			local value = price * (info.stackCount or 1)
+			total = total + value
+			if (quality or info.quality) == POOR then
+				junk = junk + value
+				junkItems = junkItems + (info.stackCount or 1)
 			end
 		end
-	end
+	end)
 	return total, junk, junkItems
 end
 
@@ -102,64 +85,33 @@ ns:RegisterModule({
 
 -- Bank deposit ---------------------------------------------------------------------------
 
-local depositing = false
-
 local function DepositCandidates()
 	local found = {}
-	local restock = ns.RestockCount
-	if not C_Item or not C_Item.GetItemInfoInstant or not C_Container or not C_Container.GetContainerItemInfo then
+	if not C_Item or not C_Item.GetItemInfoInstant then
 		return found
 	end
-	local bags = BagIDs()
-	for i = 1, #bags do
-		local slots = C_Container.GetContainerNumSlots(bags[i]) or 0
-		for slot = 1, slots do
-			local info = C_Container.GetContainerItemInfo(bags[i], slot)
-			local itemID = info and info.itemID
-			if itemID and not info.isLocked then
-				local classID = select(6, C_Item.GetItemInfoInstant(itemID))
-				local keep = ns:ModuleOption("deposit", "skipRestock") and restock and ns:RestockCount(itemID)
-				if classID == TRADE_GOODS and not keep then
-					found[#found + 1] = { bag = bags[i], slot = slot }
-				end
-			end
+	ns.Containers.Each(ns.Containers.BagIDs(), function(bag, slot, info)
+		if info.isLocked then
+			return
 		end
-	end
+		local classID = select(6, C_Item.GetItemInfoInstant(info.itemID))
+		local keep = ns:ModuleOption("deposit", "skipRestock") and ns:RestockCount(info.itemID)
+		if classID == TRADE_GOODS and not keep then
+			found[#found + 1] = { bag = bag, slot = slot, itemID = info.itemID }
+		end
+	end)
 	return found
 end
 
 local function Deposit()
-	if depositing then
-		return
-	end
-	if InCombatLockdown and InCombatLockdown() then
-		ns:Print("Not in combat.")
-		return
-	end
 	local queue = DepositCandidates()
 	if #queue == 0 then
 		ns:Print("No trade goods in your bags.")
 		return
 	end
-	depositing = true
-	local index, moved = 0, 0
-	local function Step()
-		index = index + 1
-		local entry = queue[index]
-		local bankFrame = _G.BankFrame
-		if not entry or index > DEPOSIT_MAX or not (bankFrame and bankFrame:IsShown()) or (InCombatLockdown and InCombatLockdown()) then
-			depositing = false
-			ns:Say("info", "Moved " .. moved .. " stacks of trade goods to the bank.")
-			return
-		end
-		local info = C_Container.GetContainerItemInfo(entry.bag, entry.slot)
-		if info and info.itemID then
-			C_Container.UseContainerItem(entry.bag, entry.slot)
-			moved = moved + 1
-		end
-		C_Timer.After(DEPOSIT_PACE, Step)
-	end
-	Step()
+	ns.Containers.Move(queue, function(moved)
+		ns:Say("info", "Moved " .. moved .. " stacks of trade goods to the bank.")
+	end)
 end
 
 local depositButton

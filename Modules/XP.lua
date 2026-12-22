@@ -7,10 +7,50 @@ ns.XP = XP
 
 local MIN_SECONDS = 60
 
-local session = { start = time(), gained = 0, questXP = 0, quests = 0, kills = 0 }
+local session
+local afkSince
 local lastXP, lastMax
 local mark = time()
 local lastMoney
+
+local function NewSession()
+	session = { start = time(), away = 0, gained = 0, questXP = 0, quests = 0, kills = 0 }
+	if afkSince then
+		afkSince = time()
+	end
+end
+NewSession()
+
+-- Seconds in this session, not counting time spent AFK.
+local function ActiveSeconds()
+	local away = session.away
+	if afkSince then
+		away = away + (time() - afkSince)
+	end
+	return time() - session.start - away
+end
+
+local function OnAFKChange()
+	local afk = UnitIsAFK and UnitIsAFK("player")
+	if ns:IsSecret(afk) then
+		return
+	end
+	if afk and not afkSince then
+		afkSince = time()
+	elseif not afk and afkSince then
+		session.away = session.away + (time() - afkSince)
+		afkSince = nil
+	end
+end
+
+-- Starts the XP rate over from now. The level summary keeps its own totals.
+function XP:Reset()
+	NewSession()
+	ns:Print("XP rate starts over from now.")
+	if ns.Settings and ns.Settings.Refresh then
+		ns.Settings:Refresh()
+	end
+end
 
 local function MaxLevel()
 	if GetMaxPlayerLevel then
@@ -90,7 +130,7 @@ function XP:Lines()
 		return { "XP is hidden here." }
 	end
 	local need = max - xp
-	local elapsed = time() - session.start
+	local elapsed = ActiveSeconds()
 	local rested = GetXPExhaustion and GetXPExhaustion() or nil
 	if elapsed >= MIN_SECONDS and session.gained > 0 then
 		local perHour = session.gained / elapsed * 3600
@@ -169,13 +209,17 @@ ns:RegisterModule({
 	key = "xp",
 	name = "XP rate",
 	desc = "XP per hour, time to level, kills and quests to level, rested XP, on the XP bar and with /zephyr xp.",
-	never = "Counts from when you logged in; a /reload starts the rate fresh.",
+	never = "Counts from when you logged in or last reset it, without your AFK time. A /reload starts it fresh.",
 	default = true,
 	options = {
 		{ key = "levelSummary", name = "Summary line when you level up", default = true },
 	},
 	commands = {
-		xp = function()
+		xp = function(rest)
+			if rest:lower() == "reset" then
+				XP:Reset()
+				return
+			end
 			ns:PrintLines(XP:Lines())
 		end,
 	},
@@ -194,7 +238,9 @@ ns:RegisterModule({
 		end
 		lastMoney = GetMoney and GetMoney() or 0
 		local frame = CreateFrame("Frame")
+		OnAFKChange()
 		frame:RegisterEvent("PLAYER_XP_UPDATE")
+		frame:RegisterEvent("PLAYER_FLAGS_CHANGED")
 		frame:RegisterEvent("PLAYER_LEVEL_UP")
 		frame:RegisterEvent("PLAYER_LOGOUT")
 		frame:RegisterEvent("PLAYER_MONEY")
@@ -203,6 +249,12 @@ ns:RegisterModule({
 		frame:SetScript("OnEvent", function(_, event, ...)
 			if event == "PLAYER_LOGOUT" then
 				Flush()
+				return
+			end
+			if event == "PLAYER_FLAGS_CHANGED" then
+				if (...) == "player" then
+					OnAFKChange()
+				end
 				return
 			end
 			if not ns:ModuleOn("xp") then

@@ -117,7 +117,9 @@ local function IsSafeService(option)
 	return false
 end
 
-local goldStop = false
+-- Set when a turn-in was left for the player, so the same quest is not picked again until
+-- the NPC window closes.
+local leftUp = false
 
 -- A run of turn-ins ends when no new one arrives for a few seconds.
 local RUN_QUIET = 3
@@ -168,6 +170,22 @@ end
 
 local function QuestWantsGold()
 	return GetQuestMoneyToGet and (GetQuestMoneyToGet() or 0) > 0
+end
+
+local TRADE_GOODS = (Enum and Enum.ItemClass and Enum.ItemClass.Tradegoods) or 7
+
+-- The first cloth, ore, herb or other trade good this turn-in would take, or nil.
+local function WantedTradeGood()
+	if not GetNumQuestItems or not GetQuestItemLink or not C_Item or not C_Item.GetItemInfoInstant then
+		return nil
+	end
+	for i = 1, GetNumQuestItems() or 0 do
+		local link = GetQuestItemLink("required", i)
+		if link and select(6, C_Item.GetItemInfoInstant(link)) == TRADE_GOODS then
+			return link
+		end
+	end
+	return nil
 end
 
 local function SelectGossipQuests()
@@ -224,8 +242,8 @@ local function OnGossip()
 	if ns:HoldSkip() then
 		return
 	end
-	if goldStop then
-		ns:Debug("quest chain stopped: gold")
+	if leftUp then
+		ns:Debug("quest chain stopped: a turn-in was left up")
 		return
 	end
 	if ns.db.quest.enabled and SelectGossipQuests() then
@@ -235,7 +253,7 @@ local function OnGossip()
 end
 
 local function OnGreeting()
-	if not ns.db.quest.enabled or ns:HoldSkip() or goldStop then
+	if not ns.db.quest.enabled or ns:HoldSkip() or leftUp then
 		return
 	end
 	if not GetNumActiveQuests or not GetActiveTitle or not SelectActiveQuest then
@@ -264,8 +282,16 @@ local function OnProgress()
 		return
 	end
 	if QuestWantsGold() then
-		goldStop = true
+		leftUp = true
 		ns:Debug("quest left up: costs gold")
+		return
+	end
+	local tradeGood = ns.db.quest.protectGoods and WantedTradeGood()
+	if tradeGood then
+		leftUp = true
+		if IsQuestCompletable and IsQuestCompletable() then
+			ns:Say("info", "Left this turn-in for you: it takes " .. tradeGood .. ".")
+		end
 		return
 	end
 	if IsQuestCompletable and CompleteQuest and IsQuestCompletable() then
@@ -279,7 +305,7 @@ local function OnComplete()
 		return
 	end
 	if QuestWantsGold() then
-		goldStop = true
+		leftUp = true
 		ns:Debug("quest left up: costs gold")
 		return
 	end
@@ -319,14 +345,14 @@ function Quest:Start()
 			return
 		end
 		if event == "GOSSIP_CLOSED" then
-			goldStop = false
+			leftUp = false
 			return
 		end
 		if event == "QUEST_FINISHED" then
 			local gossipUp = GossipFrame and GossipFrame.IsShown and GossipFrame:IsShown()
 			local questUp = QuestFrame and QuestFrame.IsShown and QuestFrame:IsShown()
 			if not gossipUp and not questUp then
-				goldStop = false
+				leftUp = false
 			end
 			return
 		end

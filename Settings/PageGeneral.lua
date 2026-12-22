@@ -41,7 +41,7 @@ local function FindBox(inner, y)
 	local function Run()
 		local text = box:GetText() or ""
 		box:ClearFocus()
-		if text ~= "" and ns.Modules then
+		if ns.Modules then
 			ns.Modules:HandleCommand("find", text)
 		end
 	end

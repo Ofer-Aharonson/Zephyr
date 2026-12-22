@@ -25,10 +25,13 @@ ns.Layout:Page("questing", "Questing", {
 	{ header = "Quests and NPCs" },
 	Check("Turn in quests", "Turns in finished quests, including a single reward.",
 		"New quests, shared quests, reward choices and turn-ins that cost gold stay up.", "quest", "enabled"),
+	Check("Leave trade goods to me", "A turn-in that takes cloth, ore, herbs or other trade goods waits for your click.",
+		"Once you click Continue, Zephyr finishes the turn-in as usual.", "quest", "protectGoods"),
 	Check("Skip lone gossip", "Clicks a lone vendor, binder, trainer, bank or inn option.",
 		"Story lines stay up. A flight master stays up too; Zephyr never picks a destination.", "gossip", "enabled"),
 	Check("Number keys in dialogs", "Press 1 to 9 to pick that line at an NPC or quest giver.",
 		"Only your own key press, out of combat. Accepting a quest and picking a reward stay a click.", "gossip", "keys"),
+	{ module = "rewards" },
 	{ module = "partyquests" },
 
 	{ header = "Getting around" },

@@ -14,10 +14,23 @@ local function When(key)
 	end
 end
 
+local function OtherCharacters()
+	local items = {}
+	for _, key in ipairs(ns.Characters:Keys()) do
+		if key ~= ns:GetCharacterKey() then
+			items[#items + 1] = { key = key, text = key }
+		end
+	end
+	return items
+end
+
 ns.Layout:Page("progress", "Progress", {
 	{ header = "Experience" },
 	{ module = "xp" },
-	{ buttons = { { text = "Show XP rate", width = 130, onClick = Open("xp"), shown = When("xp") } } },
+	{ buttons = { { text = "Show XP rate", width = 130, onClick = Open("xp"), shown = When("xp") },
+		{ text = "Reset XP rate", width = 130, onClick = function()
+			ns.XP:Reset()
+		end, shown = When("xp") } } },
 
 	{ header = "Reputation" },
 	{ module = "rep" },
@@ -26,6 +39,15 @@ ns.Layout:Page("progress", "Progress", {
 	{ header = "Gold" },
 	{ module = "gold" },
 	{ buttons = { { text = "Gold on all characters", width = 180, onClick = Open("gold"), shown = When("gold") } } },
+	{ dropdown = { label = "Forget a character", width = 200, empty = "Choose...",
+		emptyMenu = "No other characters", items = OtherCharacters,
+		get = function()
+			return nil
+		end,
+		set = function(key)
+			ns.Characters:ConfirmForget(key)
+		end } },
+	{ note = "For characters you deleted. Zephyr asks first, then drops their gold, bags, bank and mail from its totals.", height = 30 },
 
 	{ header = "Dungeons" },
 	{ module = "instances" },

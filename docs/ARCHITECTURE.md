@@ -4,9 +4,9 @@ Zephyr is a World of Warcraft: Forever addon (Interface 16001). `Zephyr.toc` lis
 
 ## Module pattern
 
-Every file starts with `local _, ns = ...`. `Zephyr.lua` also keeps the addon name (`local addonName, ns = ...`) so it can read its own metadata. Feature code hangs off `ns`. The files avoid globals; the few Zephyr does write (slash command, saved variables, popup names) are listed under `globals` in `.luacheckrc`.
+Every file starts with `local _, ns = ...`, then a short comment that says what the file is for. `Zephyr.lua` also keeps the addon name (`local addonName, ns = ...`) so it can read its own metadata. Feature code hangs off `ns`. The files avoid globals; the few Zephyr does write (slash command, saved variables, popup names) are listed under `globals` in `.luacheckrc`.
 
-Each feature is a table on `ns` with a `Start()` method. `Zephyr.lua` listens for `ADDON_LOADED` and `PLAYER_LOGIN`. On `ADDON_LOADED` for this addon it binds saved variables. On `PLAYER_LOGIN` it refreshes the cached toggles and calls `Start()` on each module that loaded, in this order: Loot, Vendor, Marks, Settings, Mail, Quest, Cinematic, Stand, Delete, Trainer, each inside a pcall so one failing module cannot stop the rest.
+Each feature is a table on `ns` with a `Start()` method. `Zephyr.lua` listens for `PLAYER_LOGIN`, binds the saved variables (`ns:InitDB()` in `ProfileStore.lua`) and refreshes the cached toggles. It waits for login because the surname in the character key may not be known earlier. It calls `Start()` on each feature in the order of its `START_ORDER` list, each inside a pcall so one failing feature cannot stop the rest.
 
 Top-level code builds those tables. Work that reacts to the game waits for `Start()`. `Loot.lua` is the exception at load time: it creates a hidden holder frame while the file is loading, and reparents the loot window to it during a pass.
 
@@ -48,15 +48,19 @@ Defaults (`ns.DB_VERSION` is 4): loot, sell junk, repair, bag marks, mail, quest
 
 `ns:RefreshEnabled()` copies loot, sell junk, and repair into `ns.enabled`. Mail, quest, gossip, cinematic, stand, and delete read `ns.db` on each event.
 
-`/zephyr` with no extra word prints the addon version, the db version, and each toggle. The same text is what an unknown subcommand prints, including `/zephyr status`. Subcommands flip the toggles, edit the keep and always-sell lists, print those lists, and open settings. `release` and `rez` print `Zephyr leaves that for you.`
+Account-wide data about characters (bags, bank, mail, gold, level stats) lives in `ZephyrProfilesDB.global.chars`, keyed by character. `Characters.lua` lists and forgets entries.
+
+## Slash commands
+
+`Commands.lua` maps each `/zephyr` word to one function. `/zephyr` alone opens the quick panel. A word that is not in the table goes to the optional modules (`Modules:HandleCommand`), and an unknown word prints the help.
 
 ## Settings UI
 
-The settings UI lives in the `Settings` folder. `Settings/Core.lua` keeps the page registry on `ns.Settings` (`AddPage`, `Start`, `Open`, `Refresh`). `Settings/UI.lua` holds the shared helpers on `ns.UI` (rows, dropdown, text popup, confirm popup, styles). Each `Settings/Page*.lua` file registers one page (General, Vendors, Lists, Restock, Profiles, About) that is built the first time it is shown. `Start()` builds only empty canvases. `/zephyr settings` calls `Open()`.
+The settings UI lives in the `Settings` folder. `Settings/Core.lua` keeps the page registry on `ns.Settings` (`AddPage`, `Start`, `Open`, `Refresh`). `Settings/UI.lua` holds the shared helpers on `ns.UI` (rows, buttons, search box, styles), `Settings/Dropdown.lua` the dropdown, and `Settings/Popup.lua` the confirm question, the dialog shell (`ns.UI.Window`) and the text window. `Settings/Layout.lua` builds a page from a plain list of rows. Each `Settings/Page*.lua` file registers one page that is built the first time it is shown. `Start()` builds only empty canvases. `/zephyr settings` calls `Open()`.
 
 When `Settings.RegisterCanvasLayoutCategory` is present, the General page is registered as the Zephyr category and every other page is a subcategory (`RegisterCanvasLayoutSubcategory`), then `RegisterAddOnCategory`. `Open()` calls `Settings.OpenToCategory` with the category id, the category object, or the name `Zephyr`. When that API is missing and `InterfaceOptions_AddCategory` exists, the general panel is registered the old way and `Open()` calls `InterfaceOptionsFrame_OpenToCategory`.
 
-Pages: General (the feature toggles, chat message modes, quick panel button), Vendors (sell, repair and the repair threshold, bag marks, sell limit, last visit, preview), Lists, Restock, Profiles and About. Pages draw no background of their own; they sit on the game's settings window.
+Pages: Zephyr (this session, quick buttons, find an item), Questing, Vendors and mail, Bags and bank, Progress, Chat and tooltips, Keep and sell lists, Restock, Profiles and About. Pages draw no background of their own; they sit on the game's settings window.
 
 Lists shows your bag items, the keep list (`vendor.neverSell`) and the sell list (`vendor.alwaysSell`), with a filter box. Left-click a bag icon to keep it, right-click to sell it (it moves off the other list), use the x or right-click a row to remove it, or drop an item on the page. Restock stores `{ id, count }` rows and shows how many you have. Profiles has a profile dropdown, create, copy, delete, reset, and text export/import (`Profiles.lua`, parsed by hand, never run as code).
 
@@ -64,12 +68,18 @@ Lists shows your bag items, the keep list (`vendor.neverSell`) and the sell list
 
 | Module | File | What it does |
 | --- | --- | --- |
-| Core | `Zephyr.lua` | Profiles, saved variables, slash commands, and the `PLAYER_LOGIN` `Start()` calls |
+| Core | `Zephyr.lua` | Defaults, shared helpers, and the `PLAYER_LOGIN` `Start()` calls |
+| Profile store | `ProfileStore.lua` | The character key, saved variables, and the profile actions |
+| Commands | `Commands.lua` | The `/zephyr` command table |
+| Characters | `Characters.lua` | Lists the remembered characters and forgets one after asking |
+| Welcome | `Welcome.lua` | One chat line on a new install |
+| Containers | `Containers.lua` | Bag and bank ids (bank bags and bank tabs), and the paced mover the bank buttons use |
 | Loot | `Loot.lua` | Takes coin, quest items, and unlocked loot that fits; shows the window again for a locked roll, a full bag, leftovers, or Shift |
-| Vendor | `Vendor.lua` | Sells poor junk (keeping the keep list) and always-sell items, repairs with your gold, and restocks |
+| Vendor | `Vendor.lua` | Runs one merchant visit: sell, repair, restock, then the session record |
+| Vendor parts | `SellPlan.lua`, `Sell.lua`, `Repair.lua`, `Restock.lua` | What would be sold, selling it, repairing, and restocking. They share `Vendor.visit` |
 | Marks | `Marks.lua` | Draws a coin on bag slots that are on always-sell and not on the keep list |
-| Mail | `Mail.lua` | Takes inbox gold and attachments, leaves COD and GM mail, and stops if an attachment does not move or the bag is full |
-| Quest | `Quest.lua` | Turns in a finished quest with at most one reward when it costs no gold, and clicks one safe gossip service |
+| Mail | `Mail.lua` | Takes inbox gold and attachments, leaves COD and GM mail. Full bags leave the items and still take gold; an item you can't carry more of is skipped. Each case is said in chat |
+| Quest | `Quest.lua` | Turns in a finished quest with at most one reward when it costs no gold and takes no trade goods, and clicks one safe gossip service |
 | GossipKeys | `GossipKeys.lua` | Off by default. Number keys 1 to 9 click that line in the gossip window or a quest giver's list, out of combat, and the lines are numbered |
 | Trainer | `Trainer.lua` | Adds Train all beside Train and asks, with the skill count and the cost, before it buys |
 | Cinematic | `Cinematic.lua` | Stops in-game movies and hides talking-head popups when that option is on (it starts off) |
@@ -78,8 +88,13 @@ Lists shows your bag items, the keep list (`vendor.neverSell`) and the sell list
 | Settings | `Settings/*.lua` | The options pages above |
 | Output, Stats | `Output.lua`, `Stats.lua` | Chat message modes, last-visit summaries, and the `/zephyr status` report |
 | Profiles | `Profiles.lua` | Export and import of a profile as text (hand-parsed, never run as code) |
+| Optional modules | `Modules.lua`, `Modules/*.lua` | The registry and the switchable extras: alt inventory and its search window, alt mail, bag value, bank buttons, best-selling reward, gold, XP, reputation, instances, party quests, chat, tooltips |
 | QuickPanel, Compartment | `QuickPanel.lua`, `Compartment.lua` | The quick toggle panel and the addon-list entry |
 
-Quest and gossip details that the table line compresses: a new quest (`QUEST_DETAIL`), a shared quest (`QUEST_ACCEPT_CONFIRM`), and a reward list with more than one choice stay on screen. `GetQuestMoneyToGet() > 0` leaves the turn-in up and stops further quest clicks on that NPC. A single gossip option is selected only for vendor, trainer, binder, banker, innkeeper, mailbox or mail, or stable or stablemaster. Taxi, battlemaster, healer, and spirit healer stay on the gossip window. Zephyr does not choose a flight destination.
+Quest and gossip details that the table line compresses: a new quest (`QUEST_DETAIL`), a shared quest (`QUEST_ACCEPT_CONFIRM`), and a reward list with more than one choice stay on screen. `GetQuestMoneyToGet() > 0`, or a required item of the trade goods class while `quest.protectGoods` is on, leaves the turn-in up and stops further quest clicks on that NPC. A single gossip option is selected only for vendor, trainer, binder, banker, innkeeper, mailbox or mail, or stable or stablemaster. Taxi, battlemaster, healer, and spirit healer stay on the gossip window. Zephyr does not choose a flight destination.
 
-Vendor details: poor junk goes through `C_MerchantFrame.SellAllJunkItems` when no kept poor item is in the bags, and otherwise one slot at a time. Always-sell is its own pass. A slot sold one at a time is skipped if that merchant will not buy it. Too much gold stops the pass. Each pass stops after 40 items and says so. Repair calls `RepairAllItems(false)` when the merchant can repair, you can pay, and average durability is under `repairBelow` or a worn piece is broken. Restock calls `BuyMerchantItem` for the amount you are still short, skips an extended-cost row, and buys only what you can afford. A "Restock this" button is added on the merchant frame.
+Vendor details: poor junk goes through `C_MerchantFrame.SellAllJunkItems` when no kept poor item is in the bags, and otherwise one slot at a time. Always-sell is its own pass. A slot sold one at a time is skipped if that merchant will not buy it. Too much gold stops the pass. Each pass stops after 40 items and says so. Repair calls `RepairAllItems(false)` when the merchant can repair, you can pay, and average durability is under `repairBelow` or a worn piece is broken. Restock runs after the repair. It calls `BuyMerchantItem` for the amount you are still short, skips an extended-cost row, buys only what you can afford above the gold floor (`vendor.restock.keepGold`), and then compares the bags to report what arrived. A "Restock this" button is added on the merchant frame.
+
+## Tests
+
+`tests/run.lua` runs every spec on plain Lua 5.1. `tests/wow.lua` fakes the parts of the client the addon touches: frames and events, a clock for `C_Timer`, bags and bank, a merchant, the mailbox and quest windows. `World.new()` loads the files in `Zephyr.toc` order into a clean world, so tests share no state. The tests are not packaged.

@@ -15,6 +15,8 @@ git push origin vX.Y.Z
 
 A tag that matches `v*` runs `.github/workflows/release.yml`. The workflow checks out the full history (`fetch-depth: 0`) and runs `BigWigsMods/packager@v2`. That action reads `.pkgmeta` and the `@project-version@` token in `Zephyr.toc`. There is no other trigger. A normal push does not publish a release.
 
+The workflow runs luacheck and the tests first. If either fails, nothing is published.
+
 ## Secrets
 
 Set these repository secrets or the upload step has nothing to authenticate with:

@@ -13,7 +13,13 @@ No. The flight master window stays up and you choose where to go.
 No. COD mail stays in the mailbox. Everything else gets emptied: gold first, then items.
 
 **Why didn't it turn in that quest?**
-Something about it needs you: the turn-in costs gold, there's more than one reward to choose from, or it's a new or shared quest. Zephyr only takes the finished, free, one-reward turn-ins.
+Something about it needs you: the turn-in costs gold or takes trade goods, there's more than one reward to choose from, or it's a new or shared quest. Zephyr only takes the finished, free, one-reward turn-ins.
+
+**Can restocking spend all my gold?**
+Not if you set a gold floor (Settings → Vendors and mail, or `/zephyr goldfloor <gold>`). Restocking stops before it takes you below that. Repairs go first.
+
+**How do I remove a character I deleted?**
+Settings → Progress → Forget a character, or `/zephyr forget <name>`. Zephyr asks first. If the character still exists, it comes back when you log in to it.
 
 **How do I stop it for one window?**
 Hold Shift. Loot, vendors, mail, quests and gossip all wait while Shift is down.

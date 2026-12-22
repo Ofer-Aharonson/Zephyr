@@ -12,6 +12,16 @@ luacheck .
 
 GitHub Actions runs the same check on pushes to `master` and on pull requests (`.github/workflows/lint.yml`). It must pass with 0 warnings. If you use a new WoW global, add it to `read_globals` (or `globals` if the addon writes it) in `.luacheckrc`.
 
+## Run the tests
+
+The tests load every file in `Zephyr.toc` into a small fake of the game (`tests/wow.lua`) and check the rules: what is sold, bought, taken from the mail, turned in and remembered. They need plain Lua 5.1 and nothing else:
+
+```
+lua5.1 tests/run.lua
+```
+
+GitHub runs them with luacheck on every pull request, and again before a release is published. Add a test when you change a rule. A new spec file goes in the `SPECS` list in `tests/run.lua`. The fake shows that the logic is right, not that the game agrees, so still test in game.
+
 ## Code style
 
 - Lua 5.1 only. Indent with tabs.
