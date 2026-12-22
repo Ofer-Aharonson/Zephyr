@@ -117,7 +117,7 @@ end
 ns:RegisterModule({
 	key = "deposit",
 	name = "Bank deposit button",
-	desc = "A button under the bank window that moves trade goods from your bags into it.",
+	desc = "A Deposit button in the bank window that moves trade goods from your bags into it.",
 	never = "Only when you click it, never in combat, and it stops if the bank closes.",
 	default = true,
 	options = {
@@ -126,7 +126,8 @@ ns:RegisterModule({
 	start = function()
 		ns.BankButtons:Register({
 			module = "deposit",
-			text = "Deposit trade goods",
+			text = "Deposit",
+			title = "Deposit trade goods",
 			onClick = Deposit,
 			tooltip = function(tooltip)
 				tooltip:AddLine("Moves cloth, herbs, ore, leather and other trade goods from your bags into the bank.", 1, 1, 1, true)

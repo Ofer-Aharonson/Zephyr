@@ -1,14 +1,17 @@
 local _, ns = ...
 
--- The row of Zephyr buttons under the bank window. They sit below it because the client puts
--- its bank tabs along the right edge and its own controls inside.
+-- The row of Zephyr buttons inside the bank window. They sit on the empty left half of the
+-- search row, in line with the item grid. The right edge belongs to the client's bank tabs.
 
 local BankButtons = {}
 ns.BankButtons = BankButtons
 
-local WIDTH, HEIGHT = 150, 22
+local WIDTH, HEIGHT = 90, 22
 local GAP = 6
-local LEFT, BELOW = 12, -4
+-- The left edge of the item grid, and level with the search box.
+local LEFT, TOP = 48, -32
+-- Above the bank's own panel, which covers the same area and would take the clicks.
+local LEVEL_ABOVE = 10
 
 local row
 local buttons = {}
@@ -16,9 +19,8 @@ local buttons = {}
 local function EnsureRow(bank)
 	if not row then
 		row = CreateFrame("Frame", nil, bank)
-		row:SetPoint("TOPLEFT", bank, "BOTTOMLEFT", LEFT, BELOW)
-		-- A bank dragged to the bottom of the screen must not push the buttons off it.
-		row:SetClampedToScreen(true)
+		row:SetPoint("TOPLEFT", bank, "TOPLEFT", LEFT, TOP)
+		row:SetFrameLevel((bank:GetFrameLevel() or 0) + LEVEL_ABOVE)
 	end
 	return row
 end
@@ -45,7 +47,7 @@ local function Create(spec)
 	button:SetScript("OnClick", spec.onClick)
 	button:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetText(spec.text)
+		GameTooltip:SetText(spec.title)
 		spec.tooltip(GameTooltip)
 		GameTooltip:Show()
 	end)
@@ -56,8 +58,9 @@ local function Create(spec)
 	return button
 end
 
--- Adds a button that shows while its module is on. spec: module (key), text, onClick and
--- tooltip(gameTooltip), which adds the lines under the title.
+-- Adds a button that shows while its module is on. spec: module (key), text (short, it has to
+-- fit the button), title (the tooltip's first line), onClick and tooltip(gameTooltip), which
+-- adds the lines under the title.
 function BankButtons:Register(spec)
 	local button
 	local frame = CreateFrame("Frame")

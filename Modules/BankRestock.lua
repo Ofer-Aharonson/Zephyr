@@ -106,13 +106,14 @@ end
 ns:RegisterModule({
 	key = "bankrestock",
 	name = "Restock from bank button",
-	desc = "A button under the bank window that tops up your Restock list from what is in the bank.",
+	desc = "A Restock button in the bank window that tops up your Restock list from what is in the bank.",
 	never = "Only when you click it, never in combat, and it stops if the bank closes.",
 	default = true,
 	start = function()
 		ns.BankButtons:Register({
 			module = "bankrestock",
-			text = "Restock from bank",
+			text = "Restock",
+			title = "Restock from bank",
 			onClick = function()
 				BankRestock:Run()
 			end,
