@@ -1,4 +1,4 @@
-# Zephyr Changelog - 1.5.0 - Unreleased
+# Zephyr Changelog - 1.5.0 - Release
 
 A search window for all your characters, restocking from the bank, and a round of fixes.
 
