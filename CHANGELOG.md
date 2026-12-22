@@ -1,33 +1,34 @@
 # Zephyr Changelog - 1.5.0 - Release
 
-A search window for all your characters, restocking from the bank, and a round of fixes.
+The "which alt has my cloth" update.
 
 ## New
 
-- **Search window:** `/zephyr find` opens a window with icons and a search box. Type a name and see which characters have it, and where. `/zephyr bank` opens it with banks only.
-- **Restock from bank:** a **Restock** button in the bank window tops up your Restock list from what you already own. It moves whole stacks.
-- **Alt mail:** Zephyr remembers what is waiting in each character's mailbox, counts it in item tooltips, and warns you at login 3 days before it expires. `/zephyr mailbox` lists it all.
-- **Best-selling reward:** when a quest gives you a choice, a coin marks the reward that sells for the most. Picking is still up to you.
-- **Gold floor:** restocking never takes you below the amount you set, under **Vendors and mail** or with `/zephyr goldfloor <gold>`. It starts at 0, which means no floor.
-- **Forget a character:** remove a deleted character from your gold total and tooltips, on the **Progress** page or with `/zephyr forget <name>`.
-- **Reset XP rate:** a button on the **Progress** page, or `/zephyr xp reset`.
-- New installs get one line in chat that says what is on and how to pause it.
+- `/zephyr find` has an actual window now, with icons and a search box. It used to dump a wall of text at you, sorry about that. `/zephyr bank` is the same but only for banks.
+- **Restock** button in the bank window. It takes whole stacks, because I didn't feel like writing the code to split them.
+- Zephyr keeps track of **mail on your alts** and nags you at login when something has 3 days left. `/zephyr mailbox` lists all of it.
+- The **quest reward** that vendors for the most gets a little coin on it. It has no idea what's good for your class.
+- **Gold floor** for restocking. Set it to 5 gold and it stops buying at 5 gold. It's under Vendors and mail.
+- You can remove **deleted characters** on the Progress page. Their gold was still in your total, which was nice but not true.
+- `/zephyr xp reset`, or the button on the Progress page.
 
 ## Changed
 
-- Quest turn-ins that take cloth, ore, herbs or other trade goods now wait for your click. You can turn that off under **Questing**.
-- Repairs come before restocking, so a tight purse mends your gear first.
-- Time spent AFK no longer lowers your XP per hour.
+- Quests that take cloth, ore, herbs and so on wait for your click now. Zephyr was just handing your stuff over, and quest NPCs don't do refunds. There's an option under Questing if you want that back.
+- Repairs first, then restocks. It was the other way around. No, I don't know why either.
+- AFK time doesn't count in XP per hour. Turns out sitting in Orgrimmar isn't leveling.
 
-## Fixes
+## Fixed
 
-- The restock message now says what really reached your bags.
-- Full bags no longer stop the mailbox without a word. Zephyr says so, and still takes the gold.
-- One item you can't carry more of no longer blocks the rest of your mail.
-- Bank tabs are counted, not only bank bags.
-- The bank's deposit button sits inside the window, beside the search box. It used to overlap the window's edge and the bank tab.
-- Clearing a number box in the settings keeps the old value. It used to jump to the highest one.
-- `/zephyr keep` and `/zephyr sellitem` take the item off the other list, the same as the settings page does.
+- Clearing the sell limit box set the limit to 100,000 gold. It keeps the old number now.
+- Restock told you what it tried to buy, not what you got. Now it counts.
+- Mail just stopped when your bags were full and didn't say why. Now it says why, and takes the gold anyway.
+- One item you can't carry more of blocked all the mail after it.
+- Items in bank tabs weren't always counted.
+- The deposit button was hanging off the side of the bank window. It's been like that since 1.3.0.
+- Adding an item by command could put it on the keep list and the sell list at once. Keep won, if you were wondering.
+
+Found a bug? Type `/zephyr status`, paste it in a comment, and judge me accordingly.
 
 # 1.4.0 - Release
 
