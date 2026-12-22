@@ -74,6 +74,27 @@ return function(T, World)
 		T.eq(#w.log, 1, "only the first stack moved")
 	end)
 
+	T.test("both buttons sit in a row under the bank, without gaps", function()
+		local w = Setup()
+		w:openBank()
+		local function Button(text)
+			for _, frame in ipairs(w.frames) do
+				if frame.text == text then
+					return frame
+				end
+			end
+		end
+		local deposit, restock = Button("Deposit trade goods"), Button("Restock from bank")
+		T.eq(deposit.parent, restock.parent, "same row")
+		T.eq(deposit.parent.point[2], BankFrame, "attached to the bank")
+		T.eq(deposit.parent.point[3], "BOTTOMLEFT", "below it")
+		T.eq(deposit.point[4], 0, "deposit first")
+		T.ok(restock.point[4] >= 150, "restock beside it")
+		w:slash("module deposit")
+		T.no(deposit:IsShown(), "deposit switched off")
+		T.eq(restock.point[4], 0, "restock takes its place")
+	end)
+
 	T.test("deposit moves trade goods and leaves Restock items", function()
 		local w = Setup()
 		w.items[WATER].classID = 7

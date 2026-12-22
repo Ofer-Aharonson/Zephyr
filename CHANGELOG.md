@@ -5,7 +5,7 @@ A search window for all your characters, restocking from the bank, and a round o
 ## New
 
 - **Search window:** `/zephyr find` opens a window with icons and a search box. Type a name and see which characters have it, and where. `/zephyr bank` opens it with banks only.
-- **Restock from bank:** a button beside the bank tops up your Restock list from what you already own. It moves whole stacks.
+- **Restock from bank:** a button under the bank tops up your Restock list from what you already own. It moves whole stacks.
 - **Alt mail:** Zephyr remembers what is waiting in each character's mailbox, counts it in item tooltips, and warns you at login 3 days before it expires. `/zephyr mailbox` lists it all.
 - **Best-selling reward:** when a quest gives you a choice, a coin marks the reward that sells for the most. Picking is still up to you.
 - **Gold floor:** restocking never takes you below the amount you set, under **Vendors and mail** or with `/zephyr goldfloor <gold>`. It starts at 0, which means no floor.
@@ -25,6 +25,7 @@ A search window for all your characters, restocking from the bank, and a round o
 - Full bags no longer stop the mailbox without a word. Zephyr says so, and still takes the gold.
 - One item you can't carry more of no longer blocks the rest of your mail.
 - Bank tabs are counted, not only bank bags.
+- The bank buttons sit under the bank window. The deposit button used to overlap its edge and the bank tab.
 - Clearing a number box in the settings keeps the old value. It used to jump to the highest one.
 - `/zephyr keep` and `/zephyr sellitem` take the item off the other list, the same as the settings page does.
 

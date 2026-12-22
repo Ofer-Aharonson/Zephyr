@@ -41,6 +41,7 @@ Delete.lua
 Modules\Inventory.lua
 Modules\FindWindow.lua
 Modules\AltMail.lua
+Modules\BankButtons.lua
 Modules\Bags.lua
 Modules\BankRestock.lua
 Modules\Rewards.lua
