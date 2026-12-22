@@ -1,51 +1,67 @@
 # Zephyr
 
-Quality-of-life clicks for World of Warcraft: Forever. Zephyr takes the click you were already going to make.
+I got tired of clicking Train 30 times, waiting on the loot window, and selling greys one at a time, so I made an addon that does those clicks for me. It's for World of Warcraft: Forever, and it's tested on the live client (`Interface 16001`).
 
-Most options start on.
+It only does the boring clicks. Anything where you'd actually stop and think stays on screen. Hold **Shift** to make it skip a window.
 
-Tested on the live World of Warcraft: Forever client (`Interface 16001`).
+## What it does
 
-## Features
+Most of this is on from the start. You can switch off anything except the Train all button, which does nothing until you click it.
 
-- **Faster autoloot** — takes coin, quest items, and free loot that fits. Shift and a locked roll leave the window up
-- **Sell junk** — sells coin-marked junk at a merchant
-- **Repair** — repairs your gear with your own gold, before restocking
-- **Restock** — buys your Restock list back up to the amounts you set, never below your gold floor
-- **Mark always-sell** — puts a coin on items you added to the always-sell list
-- **Open mail** — takes gold and attachments; leaves COD mail
-- **Quests** — hands in a finished quest, including one reward. A new quest, a party-shared quest, or a turn-in that takes gold or trade goods stays on screen
-- **Single gossip** — clicks a lone vendor, binder, trainer, bank, or inn. A story line stays up. A flight master stays up and Zephyr never picks the destination
-- **Number keys in dialogs** — starts off. Press 1 to 9 to pick that line at an NPC or quest giver; the lines get numbers. Out of combat only. Accepting a quest and picking a reward stay a click
-- **Skip cinematics** — starts off for a new character. Stops in-game movies and talking-head popups. Shift leaves a talking head up
-- **Dismount and stand** — stands when loot, a flight, or an interact was refused. Camp rest keeps you seated
-- **Confirm grey deletes** — clicks OK when you destroy a poor-quality item
+- **Loot:** takes coin, quest items, and whatever fits in your bags. Locked rolls stay up.
+- **Quests:** turns in finished ones, and takes the reward if there's only one. New quests, shared quests, and turn-ins that want gold or trade goods wait for you.
+- **NPCs with one option:** clicks it if it's a vendor, trainer, banker, innkeeper or hearth binder. Story dialogue and flight masters are left alone.
+- **Selling:** greys go, except what's on your Keep list. Items on your Sell list go too, and get a coin on them in your bags so it's not a surprise.
+- **Repair and restock:** repairs first, with your own gold. Then it buys what you're short of on your Restock list, down to your gold floor if you set one.
+- **Mail:** takes gold and attachments. COD mail stays where it is.
+- **Standing up:** when the game says you can't do that while sitting or mounted, you stand or dismount. At a Welcoming Campfire it won't make you stand up to attack something.
+- **Deleting greys:** clicks OK on the popup.
+- **Train all:** a button next to Train. It shows you the bill first.
+- **Number keys at NPCs:** 1 to 9 picks that line. Off until you turn it on.
+- **Skipping cinematics:** also off until you turn it on.
 
-### Modules (each one can be switched off)
+## Extras
 
-- **Alt inventory** — item tooltips show what every character has in bags and bank; `/zephyr find` opens a search window, `/zephyr bank` shows banks only
-- **Alt mail** — remembers what is waiting in each mailbox and warns you before it expires; `/zephyr mailbox`
-- **Bag value** — what your bags are worth at a vendor, and the junk part
-- **Bank buttons** — one moves trade goods into the bank, one tops up your Restock list from it, when you click them
-- **Best-selling reward** — a coin on the quest reward that sells for the most
-- **Account gold** — all characters' gold, the total, and 30 days of earned and spent
-- **XP rate** — XP per hour without AFK time, time to level, kills and quests to level, and a level-up summary
-- **Reputation** — watches the faction you just gained with; session totals
-- **Instance limit** — counts dungeons entered this hour (5 allowed) and lists raid lockouts
-- **Chat links and copy** — clickable web addresses and a copy-chat button
-- **Player tooltip extras** — guild rank, friend, same guild, ignored
-- **Party quest progress** and **item and spell IDs** — off unless you turn them on
+- **Item search:** `/zephyr find` searches the bags, bank and mail of all your characters. Item tooltips show the same numbers.
+- **Alt mail:** remembers what's in each mailbox and nags you when something has 3 days left.
+- **Bank buttons:** Deposit puts your trade goods in the bank, Restock takes what you're short of back out.
+- **Reward coin:** marks the quest reward that vendors for the most. It has no idea what's good for your class.
+- **Account gold:** every character, the total, and 30 days of earned and spent.
+- **XP rate:** XP per hour, time to level, and a summary when you ding. AFK time doesn't count.
+- **Instance counter:** the game allows 5 dungeons an hour. It warns you on the 4th and lists raid lockouts.
+- **Bag value:** what your bags would sell for, and how much of that is junk.
+- **Rep bar:** follows whichever faction you just gained rep with.
+- **Chat:** clickable web addresses, and a button to copy the chat window.
+- **Player tooltips:** guild rank, friends, guildmates, people you're ignoring.
+- **Party quest progress** and **item and spell IDs** are in there too, but off.
+
+## What it won't do
+
+- Release your spirit
+- Accept resurrections, summons, duels, trades or party invites
+- Pick a flight path or a quest reward
+- Spend gold without telling you what it spent
+- Click anything in a window you didn't open
+
+## Install
+
+Get it from CurseForge, on the World of Warcraft: Forever client.
+
+By hand: copy the `Zephyr` folder into `Interface\AddOns` inside your Forever client folder, then restart the game. The folder has to be called `Zephyr` and have `Zephyr.toc` directly inside it.
 
 ## Settings
 
-Open **Options → AddOns → Zephyr**, or type `/zephyr settings`.
+**Options → AddOns → Zephyr**, or `/zephyr settings`. The pages are sorted by what you're doing: questing, vendors and mail, bags and bank, and so on. Hover an option and it tells you what it does and what it never does.
 
-Pages are grouped by what you are doing: **Zephyr** (what it did this session, quick buttons, find an item), **Questing**, **Vendors and mail**, **Bags and bank**, **Progress**, **Chat and tooltips**, then **Keep and sell lists**, **Restock**, **Profiles** and **About**. Optional extras sit next to the related settings, with their own options indented under them. Every option has a one-line summary, and hovering it tells you what it never does. On the Lists page, click a bag icon to keep it (left) or sell it (right), or drop an item on the page.
+On the **Keep and sell lists** page, left-click a bag icon to keep the item and right-click to sell it, or drop an item on the page.
+
+Those lists and the Restock list are per character. A new character gets its own profile. One that was already on the shared `Default` profile stays there until you pick another on the **Profiles** page, which can also copy a profile from another character.
 
 ## Commands
 
+`/zephyr` on its own opens a small panel with the main switches.
+
 ```
-/zephyr            (opens the quick panel)
 /zephyr help
 /zephyr settings
 /zephyr loot|sell|repair|mail|quest|gossip|keys|cinematic|stand|delete
@@ -63,62 +79,11 @@ Pages are grouped by what you are doing: **Zephyr** (what it did this session, q
 /zephyr unsell [link|id]
 ```
 
-Keep, always-sell and restock lists are per character. A character new to Zephyr gets its own
-profile. A character already on the shared `Default` profile keeps it until you pick another one
-on the Profiles page. The Copy button on that page copies another profile into this character's.
+## Something broke?
 
-## Install
+Have a look at [Troubleshooting](docs/TROUBLESHOOTING.md) and the [FAQ](docs/FAQ.md) first. If that doesn't help, [open an issue](https://github.com/Ofer-Aharonson/Zephyr/issues/new?template=bug_report.md) and paste what `/zephyr status` says.
 
-1. In CurseForge, select the live World of Warcraft: Forever client and install Zephyr.
-2. For a manual install, copy the `Zephyr` folder into `Interface\AddOns` inside your
-   World of Warcraft: Forever client folder you launch.
-3. Restart the game or type `/reload`, then confirm Zephyr is enabled on the character-select addon list.
-
-The folder name must be `Zephyr`, and it must contain `Zephyr.toc`.
-
-## CurseForge listing copy
-
-**Summary**
-
-Fast loot, vendors, mail, quests, and the other obvious clicks. Plus alt inventory, account gold, XP rate and more, each one optional.
-
-**Description**
-
-Zephyr takes the obvious click and leaves the real choices up.
-
-What it does
-
-- Finished quests turn in, including a single reward. New quests stay up. That was the whole idea.
-- A turn-in that costs gold or takes trade goods stays up. Your last copper stays yours, and so does your cloth.
-- A lone vendor, binder, trainer, bank, or inn is opened. A story line stays up.
-- The flight master stays up. I can't read your mind.
-- Coin, quest items, and free loot that fits are taken. A locked roll stays up.
-- Poor junk is sold. A poor item you marked to keep is not sold with it. Hover an item to see what Zephyr will do with it.
-- Repair uses your own coin. Restock buys the amount you are still short, in one purchase, and never goes below your gold floor.
-- Mail takes gold and attachments. COD mail stays.
-- Welcoming Campfire keeps you seated. Loot, a flight, or a refused interact still stands you.
-- A poor item is confirmed when you delete it.
-- Zephyr does not release a corpse, and does not accept a resurrection, summon, duel, trade, or party invite.
-- Train all sits beside Train. It asks first and tells you what it will cost.
-
-Extras, each one can be turned off
-
-- Alt inventory: tooltips show what every character has in bags, bank and mail. Search them all with `/zephyr find`, and get a warning before an alt's mail expires.
-- Account gold, with 30 days of earned and spent.
-- XP per hour and time to level, plus a summary when you ding.
-- Instance limit: counts your 5 dungeons an hour and warns you from the 4th.
-- Bag value, a bank deposit button, reputation bar that follows what you just gained, clickable links in chat, and guild rank on player tooltips.
-
-Settings
-
-Options → AddOns → Zephyr, or `/zephyr settings`. Pages are grouped by what you're doing: questing, vendors and mail, bags and bank, progress, chat and tooltips.
-
-Commands
-
-- `/zephyr` opens a quick panel with the main switches.
-- `/zephyr help` lists every command.
-- `/zephyr settings`
-- `/zephyr status` gives what to paste in a bug report.
+If you want to change the code, start with [CONTRIBUTING](CONTRIBUTING.md).
 
 ## License
 
