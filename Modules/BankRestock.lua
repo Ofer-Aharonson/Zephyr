@@ -7,7 +7,6 @@ local BankRestock = {}
 ns.BankRestock = BankRestock
 
 local SETTLE_DELAY = 0.6
-local button
 
 -- Picks stacks that cover need: the smallest single stack that is enough, otherwise the
 -- largest stacks first. stacks is sorted from small to large and is emptied as it is used.
@@ -104,45 +103,26 @@ function BankRestock:Run()
 	end)
 end
 
-local function ShowButton()
-	local bank = _G.BankFrame
-	if not bank then
-		return
-	end
-	if not button then
-		button = ns.UI.Button(bank, "Restock from bank", 150)
-		-- Sits right under "Deposit trade goods" (Modules/Bags.lua).
-		button:SetPoint("TOPLEFT", bank, "TOPRIGHT", -30, -66)
-		button:SetScript("OnClick", function()
-			BankRestock:Run()
-		end)
-		button:SetScript("OnEnter", function(self)
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-			GameTooltip:SetText("Restock from bank")
-			GameTooltip:AddLine("Brings items on your Restock list back up to their amount. Moves whole stacks, so you may get a few extra.", 1, 1, 1, true)
-			GameTooltip:Show()
-		end)
-		button:SetScript("OnLeave", function()
-			GameTooltip:Hide()
-		end)
-	end
-	button:SetShown(ns:ModuleOn("bankrestock"))
-end
-
 ns:RegisterModule({
 	key = "bankrestock",
 	name = "Restock from bank button",
-	desc = "A button beside the bank that tops up your Restock list from what is in the bank.",
+	desc = "A Restock button in the bank window that tops up your Restock list from what is in the bank.",
 	never = "Only when you click it, never in combat, and it stops if the bank closes.",
 	default = true,
 	start = function()
-		local frame = CreateFrame("Frame")
-		frame:RegisterEvent("BANKFRAME_OPENED")
-		frame:SetScript("OnEvent", ShowButton)
+		ns.BankButtons:Register({
+			module = "bankrestock",
+			text = "Restock",
+			title = "Restock from bank",
+			onClick = function()
+				BankRestock:Run()
+			end,
+			tooltip = function(tooltip)
+				tooltip:AddLine("Brings items on your Restock list back up to their amount. Moves whole stacks, so you may get a few extra.", 1, 1, 1, true)
+			end,
+		})
 	end,
 	refresh = function()
-		if button then
-			ShowButton()
-		end
+		ns.BankButtons:Refresh()
 	end,
 })

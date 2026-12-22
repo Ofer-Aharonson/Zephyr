@@ -114,56 +114,30 @@ local function Deposit()
 	end)
 end
 
-local depositButton
-
-local function ShowDepositButton()
-	local bankFrame = _G.BankFrame
-	if not bankFrame then
-		return
-	end
-	if not depositButton then
-		depositButton = CreateFrame("Button", nil, bankFrame, "UIPanelButtonTemplate")
-		depositButton:SetSize(150, 22)
-		depositButton:SetPoint("TOPLEFT", bankFrame, "TOPRIGHT", -30, -40)
-		depositButton:SetText("Deposit trade goods")
-		depositButton:SetScript("OnClick", Deposit)
-		depositButton:SetScript("OnEnter", function(self)
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-			GameTooltip:SetText("Deposit trade goods")
-			GameTooltip:AddLine("Moves cloth, herbs, ore, leather and other trade goods from your bags into the bank.", 1, 1, 1, true)
-			if ns:ModuleOption("deposit", "skipRestock") then
-				GameTooltip:AddLine("Items on your Restock list stay in your bags.", 0.72, 0.72, 0.72, true)
-			end
-			GameTooltip:Show()
-		end)
-		depositButton:SetScript("OnLeave", function()
-			GameTooltip:Hide()
-		end)
-	end
-	if ns:ModuleOn("deposit") then
-		depositButton:Show()
-	else
-		depositButton:Hide()
-	end
-end
-
 ns:RegisterModule({
 	key = "deposit",
 	name = "Bank deposit button",
-	desc = "A button beside the bank that moves trade goods from your bags into it.",
+	desc = "A Deposit button in the bank window that moves trade goods from your bags into it.",
 	never = "Only when you click it, never in combat, and it stops if the bank closes.",
 	default = true,
 	options = {
 		{ key = "skipRestock", name = "Keep Restock items in bags", default = true },
 	},
 	start = function()
-		local frame = CreateFrame("Frame")
-		frame:RegisterEvent("BANKFRAME_OPENED")
-		frame:SetScript("OnEvent", ShowDepositButton)
+		ns.BankButtons:Register({
+			module = "deposit",
+			text = "Deposit",
+			title = "Deposit trade goods",
+			onClick = Deposit,
+			tooltip = function(tooltip)
+				tooltip:AddLine("Moves cloth, herbs, ore, leather and other trade goods from your bags into the bank.", 1, 1, 1, true)
+				if ns:ModuleOption("deposit", "skipRestock") then
+					tooltip:AddLine("Items on your Restock list stay in your bags.", 0.72, 0.72, 0.72, true)
+				end
+			end,
+		})
 	end,
 	refresh = function()
-		if depositButton then
-			ShowDepositButton()
-		end
+		ns.BankButtons:Refresh()
 	end,
 })

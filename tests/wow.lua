@@ -67,6 +67,9 @@ local function NewFrame(world, name, parent)
 	function methods:GetParent()
 		return self.parent
 	end
+	function methods:SetPoint(...)
+		self.point = { ... }
+	end
 	function methods:SetChecked(checked)
 		self.checked = checked and true or false
 	end
