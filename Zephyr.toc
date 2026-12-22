@@ -13,12 +13,21 @@
 ## X-Website: https://www.curseforge.com/wow/addons/zephyr
 
 Zephyr.lua
+ProfileStore.lua
+Commands.lua
+Characters.lua
+Welcome.lua
 Output.lua
 Stats.lua
 History.lua
 Modules.lua
+Containers.lua
 Profiles.lua
 Loot.lua
+SellPlan.lua
+Sell.lua
+Repair.lua
+Restock.lua
 Vendor.lua
 Tooltip.lua
 Marks.lua
@@ -30,7 +39,11 @@ Cinematic.lua
 Stand.lua
 Delete.lua
 Modules\Inventory.lua
+Modules\FindWindow.lua
+Modules\AltMail.lua
 Modules\Bags.lua
+Modules\BankRestock.lua
+Modules\Rewards.lua
 Modules\Gold.lua
 Modules\XP.lua
 Modules\Reputation.lua
@@ -39,6 +52,8 @@ Modules\PartyQuests.lua
 Modules\Chat.lua
 Modules\Tooltips.lua
 Settings\UI.lua
+Settings\Dropdown.lua
+Settings\Popup.lua
 Settings\Core.lua
 Settings\Layout.lua
 Settings\PageGeneral.lua

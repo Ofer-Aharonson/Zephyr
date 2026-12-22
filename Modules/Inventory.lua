@@ -1,52 +1,22 @@
 local _, ns = ...
 
 -- Remembers what every character carries and keeps in the bank, so tooltips can say
--- "Bank 40, Mage 14" and /zephyr bank or /zephyr find work from anywhere.
+-- "Bank 40, Mage 14" and the search window (Modules/FindWindow.lua) works from anywhere.
+-- Mailbox contents come from Modules/AltMail.lua.
 
 local Inventory = {}
 ns.Inventory = Inventory
 
 local MAX_TOOLTIP_CHARS = 8
+local SCAN_DELAY = 0.5
 local bankOpen = false
 local bagScanPending = false
 
-local function BagIDs()
-	local ids = {}
-	local last = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
-	for bag = 0, last do
-		ids[#ids + 1] = bag
-	end
-	return ids
-end
-
-local function BankIDs()
-	local ids = {}
-	local main = (Enum and Enum.BagIndex and Enum.BagIndex.Bank) or BANK_CONTAINER or -1
-	ids[#ids + 1] = main
-	local first = (NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4) + 1
-	local count = NUM_BANKBAGSLOTS or 6
-	for bag = first, first + count - 1 do
-		ids[#ids + 1] = bag
-	end
-	return ids
-end
-
-local function Scan(bagIDs)
+local function Scan(ids)
 	local counts = {}
-	if not C_Container or not C_Container.GetContainerNumSlots or not C_Container.GetContainerItemInfo then
-		return counts
-	end
-	for i = 1, #bagIDs do
-		local bag = bagIDs[i]
-		local slots = C_Container.GetContainerNumSlots(bag) or 0
-		for slot = 1, slots do
-			local info = C_Container.GetContainerItemInfo(bag, slot)
-			local itemID = info and info.itemID
-			if itemID and not ns:IsSecret(itemID) then
-				counts[itemID] = (counts[itemID] or 0) + (info.stackCount or 1)
-			end
-		end
-	end
+	ns.Containers.Each(ids, function(_, _, info)
+		counts[info.itemID] = (counts[info.itemID] or 0) + (info.stackCount or 1)
+	end)
 	return counts
 end
 
@@ -63,7 +33,7 @@ function Inventory:ScanBags()
 	if not char then
 		return
 	end
-	char.bags = Scan(BagIDs())
+	char.bags = Scan(ns.Containers.BagIDs())
 	UpdateMeta(char)
 end
 
@@ -72,7 +42,7 @@ function Inventory:ScanBank()
 	if not char or not bankOpen then
 		return
 	end
-	char.bank = Scan(BankIDs())
+	char.bank = Scan(ns.Containers.BankIDs())
 	char.bankUpdated = time()
 end
 
@@ -81,7 +51,7 @@ local function QueueBagScan()
 		return
 	end
 	bagScanPending = true
-	C_Timer.After(0.5, function()
+	C_Timer.After(SCAN_DELAY, function()
 		bagScanPending = false
 		Inventory:ScanBags()
 		if bankOpen then
@@ -90,7 +60,23 @@ local function QueueBagScan()
 	end)
 end
 
--- Every character's count of one item: { { key, class, bags, bank }, ... }
+-- What one character has in each place, as itemID -> count tables.
+local function Places(char)
+	local mail = ns.AltMail and ns:ModuleOn("altmail") and ns.AltMail:Items(char) or {}
+	return type(char.bags) == "table" and char.bags or {}, type(char.bank) == "table" and char.bank or {}, mail
+end
+
+local function SortHolders(holders)
+	table.sort(holders, function(a, b)
+		if a.total ~= b.total then
+			return a.total > b.total
+		end
+		return a.key < b.key
+	end)
+	return holders
+end
+
+-- Every character's count of one item: { { key, class, bags, bank, mail, total }, ... }
 function Inventory:Holders(itemID)
 	local global = ns:AccountData()
 	local holders = {}
@@ -99,26 +85,28 @@ function Inventory:Holders(itemID)
 	end
 	for key, char in pairs(global.chars) do
 		if type(char) == "table" then
-			local bags = type(char.bags) == "table" and char.bags[itemID] or 0
-			local bank = type(char.bank) == "table" and char.bank[itemID] or 0
-			if bags > 0 or bank > 0 then
-				holders[#holders + 1] = { key = key, class = char.class, bags = bags, bank = bank }
+			local inBags, inBank, inMail = Places(char)
+			local bags, bank, mail = inBags[itemID] or 0, inBank[itemID] or 0, inMail[itemID] or 0
+			if bags + bank + mail > 0 then
+				holders[#holders + 1] = {
+					key = key, class = char.class, bags = bags, bank = bank, mail = mail, total = bags + bank + mail,
+				}
 			end
 		end
 	end
-	table.sort(holders, function(a, b)
-		return (a.bags + a.bank) > (b.bags + b.bank)
-	end)
-	return holders
+	return SortHolders(holders)
 end
 
-local function CountText(bags, bank)
-	if bags > 0 and bank > 0 then
-		return (bags + bank) .. " (bags " .. bags .. ", bank " .. bank .. ")"
-	elseif bank > 0 then
-		return bank .. " (bank)"
+-- "54 (bags 14, bank 40)", or "14 (bags)" when it is all in one place.
+function Inventory:CountText(holder)
+	local parts, places = {}, {}
+	for _, place in ipairs({ "bags", "bank", "mail" }) do
+		if holder[place] > 0 then
+			parts[#parts + 1] = place .. " " .. holder[place]
+			places[#places + 1] = place
+		end
 	end
-	return bags .. " (bags)"
+	return holder.total .. " (" .. (#parts == 1 and places[1] or table.concat(parts, ", ")) .. ")"
 end
 
 local function AddTooltipLines(tooltip, itemID)
@@ -129,17 +117,17 @@ local function AddTooltipLines(tooltip, itemID)
 	if #holders == 0 then
 		return
 	end
-	local me = ns.GetCharacterKey and ns:GetCharacterKey()
-	if #holders == 1 and holders[1].key == me and holders[1].bank == 0 then
+	local only = holders[1]
+	if #holders == 1 and only.key == ns:GetCharacterKey() and only.bags == only.total then
 		return
 	end
 	local total = 0
 	tooltip:AddLine(" ")
 	for i = 1, #holders do
 		local holder = holders[i]
-		total = total + holder.bags + holder.bank
+		total = total + holder.total
 		if i <= MAX_TOOLTIP_CHARS then
-			tooltip:AddDoubleLine(ns:ColoredName(holder.key, holder.class), CountText(holder.bags, holder.bank), 1, 1, 1, 1, 1, 1)
+			tooltip:AddDoubleLine(ns:ColoredName(holder.key, holder.class), Inventory:CountText(holder), 1, 1, 1, 1, 1, 1)
 		end
 	end
 	if #holders > 1 then
@@ -148,119 +136,93 @@ local function AddTooltipLines(tooltip, itemID)
 	tooltip:Show()
 end
 
+-- Name and quality of an item. Asks the game to load items it has not seen this session.
 local function ItemName(itemID)
-	local name = C_Item and C_Item.GetItemInfo and C_Item.GetItemInfo(itemID)
+	local name, quality, _
+	if C_Item and C_Item.GetItemInfo then
+		name, _, quality = C_Item.GetItemInfo(itemID)
+	end
 	if type(name) == "string" then
-		return name
+		return name, quality
 	end
 	if C_Item and C_Item.RequestLoadItemDataByID then
 		C_Item.RequestLoadItemDataByID(itemID)
 	end
-	return "item " .. itemID
+	return "item " .. itemID, nil
 end
 
-local function ListLines(counts, filter, indent)
-	local rows = {}
-	for itemID, count in pairs(counts or {}) do
-		local name = ItemName(itemID)
-		if not filter or name:lower():find(filter, 1, true) then
-			rows[#rows + 1] = { name = name, count = count }
-		end
-	end
-	table.sort(rows, function(a, b)
-		return a.name < b.name
-	end)
-	local lines = {}
-	for i = 1, #rows do
-		lines[#lines + 1] = indent .. rows[i].name .. (rows[i].count > 1 and (" x" .. rows[i].count) or "")
-	end
-	return lines
-end
-
-local function SortedChars()
+-- Items on any character whose name contains filter (nil or "" for all), sorted by name:
+-- { { itemID, name, quality, total, holders }, ... }. bankOnly counts only what is in banks.
+function Inventory:Search(filter, bankOnly)
 	local global = ns:AccountData()
-	local keys = {}
+	local found, results = {}, {}
 	if not global then
-		return keys
+		return results
 	end
-	for key in pairs(global.chars) do
-		keys[#keys + 1] = key
-	end
-	table.sort(keys)
-	return keys
-end
-
-function Inventory:BankLines(filter)
-	local global = ns:AccountData()
-	local lines = {}
-	for _, key in ipairs(SortedChars()) do
-		local char = global.chars[key]
-		if type(char.bank) == "table" and next(char.bank) then
-			local when = char.bankUpdated and date("%d %b %H:%M", char.bankUpdated) or "unknown"
-			local items = ListLines(char.bank, filter, "    ")
-			if #items > 0 then
-				lines[#lines + 1] = ns:ShortName(key) .. " - bank as of " .. when
-				for i = 1, #items do
-					lines[#lines + 1] = items[i]
+	filter = filter and filter ~= "" and filter:lower() or nil
+	for key, char in pairs(global.chars) do
+		if type(char) == "table" then
+			local bags, bank, mail = Places(char)
+			local places = bankOnly and { bank = bank } or { bags = bags, bank = bank, mail = mail }
+			for place, counts in pairs(places) do
+				for itemID, count in pairs(counts) do
+					local item = found[itemID] or { itemID = itemID, total = 0, byChar = {} }
+					found[itemID] = item
+					local holder = item.byChar[key] or { key = key, class = char.class, bags = 0, bank = 0, mail = 0, total = 0 }
+					item.byChar[key] = holder
+					holder[place] = count
+					holder.total = holder.total + count
+					item.total = item.total + count
 				end
-				lines[#lines + 1] = ""
 			end
 		end
 	end
-	if #lines == 0 then
-		lines[1] = filter and ("No bank items match \"" .. filter .. "\".") or "No bank seen yet. Open your bank once on each character."
+	for itemID, item in pairs(found) do
+		item.name, item.quality = ItemName(itemID)
+		if not filter or item.name:lower():find(filter, 1, true) then
+			item.holders = {}
+			for _, holder in pairs(item.byChar) do
+				item.holders[#item.holders + 1] = holder
+			end
+			item.byChar = nil
+			SortHolders(item.holders)
+			results[#results + 1] = item
+		end
 	end
-	return lines
+	table.sort(results, function(a, b)
+		if a.name ~= b.name then
+			return a.name < b.name
+		end
+		return a.itemID < b.itemID
+	end)
+	return results
 end
 
-function Inventory:FindLines(filter)
+-- "Mira 12 Dec, Bo 3 Dec": when each remembered bank was last seen.
+function Inventory:BankDates()
 	local global = ns:AccountData()
-	local lines = {}
-	for _, key in ipairs(SortedChars()) do
+	local parts = {}
+	for _, key in ipairs(ns.Characters:Keys()) do
 		local char = global.chars[key]
-		local bags = ListLines(char.bags, filter, "    bags: ")
-		local bank = ListLines(char.bank, filter, "    bank: ")
-		if #bags + #bank > 0 then
-			lines[#lines + 1] = ns:ShortName(key)
-			for i = 1, #bags do
-				lines[#lines + 1] = bags[i]
-			end
-			for i = 1, #bank do
-				lines[#lines + 1] = bank[i]
-			end
+		if type(char.bank) == "table" and char.bankUpdated then
+			parts[#parts + 1] = ns:ShortName(key) .. " " .. date("%d %b", char.bankUpdated)
 		end
 	end
-	if #lines == 0 then
-		lines[1] = "Nothing matching \"" .. filter .. "\" on any character."
-	end
-	return lines
-end
-
-local function ShowLines(title, lines)
-	if ns.UI and ns.UI.TextPopup then
-		ns.UI.TextPopup(title, table.concat(lines, "\n"), { editable = false })
-	else
-		ns:PrintLines(lines)
-	end
+	return table.concat(parts, ", ")
 end
 
 ns:RegisterModule({
 	key = "inventory",
 	name = "Alt inventory",
-	desc = "Item tooltips show how many each of your characters has, in bags and bank.",
+	desc = "Item tooltips show how many each of your characters has, in bags and bank. Search them all from one window.",
 	never = "Only counts what each character has seen. Open the bank once per character to include it.",
 	default = true,
 	commands = {
 		bank = function(rest)
-			local filter = rest ~= "" and rest:lower() or nil
-			ShowLines("Banks", Inventory:BankLines(filter))
+			ns.FindWindow:Open(rest, true)
 		end,
 		find = function(rest)
-			if rest == "" then
-				ns:Print("usage: /zephyr find <item name>")
-				return
-			end
-			ShowLines("Find: " .. rest, Inventory:FindLines(rest:lower()))
+			ns.FindWindow:Open(rest, false)
 		end,
 	},
 	start = function()
@@ -272,15 +234,15 @@ ns:RegisterModule({
 		frame:RegisterEvent("BANKFRAME_CLOSED")
 		pcall(frame.RegisterEvent, frame, "PLAYERBANKSLOTS_CHANGED")
 		frame:SetScript("OnEvent", function(_, event)
+			if event == "BANKFRAME_CLOSED" then
+				bankOpen = false
+				return
+			end
 			if event == "BANKFRAME_OPENED" then
 				bankOpen = true
 				if ns:ModuleOn("inventory") then
 					Inventory:ScanBank()
 				end
-				return
-			end
-			if event == "BANKFRAME_CLOSED" then
-				bankOpen = false
 				return
 			end
 			if ns:ModuleOn("inventory") then

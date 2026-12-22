@@ -1,4 +1,33 @@
-# Zephyr Changelog - 1.4.0 - Release
+# Zephyr Changelog - 1.5.0 - Unreleased
+
+A search window for all your characters, restocking from the bank, and a round of fixes.
+
+## New
+
+- **Search window:** `/zephyr find` opens a window with icons and a search box. Type a name and see which characters have it, and where. `/zephyr bank` opens it with banks only.
+- **Restock from bank:** a button beside the bank tops up your Restock list from what you already own. It moves whole stacks.
+- **Alt mail:** Zephyr remembers what is waiting in each character's mailbox, counts it in item tooltips, and warns you at login 3 days before it expires. `/zephyr mailbox` lists it all.
+- **Best-selling reward:** when a quest gives you a choice, a coin marks the reward that sells for the most. Picking is still up to you.
+- **Gold floor:** restocking never takes you below the amount you set, under **Vendors and mail** or with `/zephyr goldfloor <gold>`. It starts at 0, which means no floor.
+- **Forget a character:** remove a deleted character from your gold total and tooltips, on the **Progress** page or with `/zephyr forget <name>`.
+- **Reset XP rate:** a button on the **Progress** page, or `/zephyr xp reset`.
+- New installs get one line in chat that says what is on and how to pause it.
+
+## Changed
+
+- Quest turn-ins that take cloth, ore, herbs or other trade goods now wait for your click. You can turn that off under **Questing**.
+- Repairs come before restocking, so a tight purse mends your gear first.
+- Time spent AFK no longer lowers your XP per hour.
+
+## Fixes
+
+- The restock message now says what really reached your bags.
+- Full bags no longer stop the mailbox without a word. Zephyr says so, and still takes the gold.
+- One item you can't carry more of no longer blocks the rest of your mail.
+- Bank tabs are counted, not only bank bags.
+- `/zephyr keep` and `/zephyr sellitem` take the item off the other list, the same as the settings page does.
+
+# 1.4.0 - Release
 
 Number keys for NPC dialogs.
 

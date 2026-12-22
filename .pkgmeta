@@ -4,6 +4,7 @@ manual-changelog: CHANGELOG.md
 
 ignore:
   - docs
+  - tests
   - .github
   - .luacheckrc
   - .editorconfig

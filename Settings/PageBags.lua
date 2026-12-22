@@ -52,6 +52,7 @@ ns.Layout:Page("bags", "Bags and bank", {
 
 	{ header = "Bank" },
 	{ module = "deposit" },
+	{ module = "bankrestock" },
 	{ buttons = {
 		{ text = "Show banks", width = 120, onClick = function()
 			ns.Modules:HandleCommand("bank", "")
