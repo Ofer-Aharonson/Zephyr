@@ -63,6 +63,36 @@ return function(T, World)
 		T.ok(ZephyrFindWindow.empty:GetText():find("Nothing called \"zzz\"", 1, true), "message")
 	end)
 
+	T.test("says names are loading instead of claiming an item does not exist", function()
+		local w = Setup()
+		local requests = 0
+		C_Item.RequestLoadItemDataByID = function()
+			requests = requests + 1
+		end
+		local char = ZephyrProfilesDB.global.chars["Bo - PvE"]
+		char.bags[777] = 1
+		w:slash("find rare")
+		T.eq(ZephyrFindWindow.empty:GetText(), "Loading item names...", "while loading")
+		w:fire("GET_ITEM_INFO_RECEIVED", 777, false)
+		w:advance(5)
+		T.ok(ZephyrFindWindow.empty:GetText():find("Nothing called", 1, true), "once the game gave up")
+		T.eq(requests, 1, "asked once")
+		char.bags[888] = 1
+		w:slash("find rare")
+		w.items[888] = { name = "Rare Gem" }
+		w:fire("GET_ITEM_INFO_RECEIVED", 888, true)
+		w:advance(5)
+		T.eq(Visible(), "Rare Gem", "appears by itself")
+	end)
+
+	T.test("one Escape in the search box closes the window", function()
+		local w = Setup()
+		w:slash("find")
+		local box = ZephyrFindWindow.search
+		box:GetScript("OnEscapePressed")(box)
+		T.no(ZephyrFindWindow:IsShown(), "closed")
+	end)
+
 	T.test("special characters in a search are plain text", function()
 		T.eq(#Setup().ns.Inventory:Search("%["), 0, "no pattern error")
 	end)

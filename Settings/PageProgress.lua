@@ -39,7 +39,8 @@ ns.Layout:Page("progress", "Progress", {
 	{ header = "Gold" },
 	{ module = "gold" },
 	{ buttons = { { text = "Gold on all characters", width = 180, onClick = Open("gold"), shown = When("gold") } } },
-	{ dropdown = { label = "Forget a character", width = 200, empty = "Choose...", items = OtherCharacters,
+	{ dropdown = { label = "Forget a character", width = 200, empty = "Choose...",
+		emptyMenu = "No other characters", items = OtherCharacters,
 		get = function()
 			return nil
 		end,

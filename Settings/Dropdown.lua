@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- A small dropdown. spec: items() returning { { key, text }, ... }, empty (text when nothing
--- is selected) and onSelect(key).
+-- is selected), emptyMenu (the menu's only line when there are no items) and onSelect(key).
 
 local MENU_BACKDROP = {
 	bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
@@ -121,7 +121,7 @@ function ns.UI.Dropdown(parent, width, spec)
 		row.disabled = disabled and true or false
 		if disabled then
 			row.itemKey = nil
-			row.text:SetText(spec.empty or "")
+			row.text:SetText(spec.emptyMenu or spec.empty or "")
 			ns.UI.Ink(row.text, "soft")
 		else
 			row.itemKey = item and item.key or nil

@@ -238,9 +238,12 @@ function ns.UI.NumberRow(parent, spec, y)
 	ns.UI.Ink(suffix, "soft")
 
 	local function Commit(self)
+		-- Blank, or left as it was: keep the setting. Saving an untouched box could round it.
+		local current = tostring(spec.get())
 		local number = tonumber(self:GetText())
-		if not number then
-			number = spec.max or spec.min or 0
+		if not number or self:GetText() == current then
+			self:SetText(current)
+			return
 		end
 		if spec.min and number < spec.min then
 			number = spec.min

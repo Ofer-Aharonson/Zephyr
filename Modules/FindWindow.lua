@@ -9,7 +9,7 @@ ns.FindWindow = FindWindow
 local WIDTH, HEIGHT = 440, 460
 local ROW_HEIGHT, ICON_SIZE = 36, 28
 local MAX_ROWS = 100
-local MAX_NAMED = 4
+local MAX_NAMED = 2
 local REFRESH_DELAY = 0.7
 
 local window
@@ -96,7 +96,10 @@ local function FillRow(row, item)
 end
 
 -- What to say instead of a list: how to get data in, or that nothing matched.
-local function EmptyText(filter, bankOnly)
+local function EmptyText(filter, bankOnly, loading)
+	if loading > 0 then
+		return "Loading item names..."
+	end
 	if filter ~= "" then
 		return "Nothing called \"" .. filter .. "\" " .. (bankOnly and "in any bank Zephyr has seen." or "on any character Zephyr has seen.")
 	end
@@ -106,12 +109,14 @@ local function EmptyText(filter, bankOnly)
 	return "Nothing here yet. Log in to each character once, and open its bank."
 end
 
-local function StatusText(count, bankOnly)
+local function StatusText(count, bankOnly, loading)
 	local text = count == 1 and "1 item" or (count .. " items")
-	if count > MAX_ROWS then
+	if loading > 0 then
+		text = text .. ". Loading " .. loading .. " more names..."
+	elseif count > MAX_ROWS then
 		text = text .. ", showing the first " .. MAX_ROWS .. ". Type more of the name to narrow it down."
 	elseif bankOnly and count > 0 then
-		text = text .. ". Banks last seen: " .. ns.Inventory:BankDates()
+		text = text .. ". Banks last seen: " .. table.concat(ns.Inventory:BankDates(), ", ")
 	end
 	return text
 end
@@ -122,7 +127,7 @@ local function Refresh()
 	end
 	local filter = strtrim(window.search:GetText() or "")
 	local bankOnly = window.bankOnly:GetChecked() and true or false
-	local results = ns.Inventory:Search(filter, bankOnly)
+	local results, loading = ns.Inventory:Search(filter, bankOnly)
 	local shown = math.min(#results, MAX_ROWS)
 	for i = 1, shown do
 		window.rows[i] = window.rows[i] or CreateRow(window.list, i)
@@ -132,8 +137,8 @@ local function Refresh()
 		window.rows[i]:Hide()
 	end
 	window.list:SetHeight(math.max(shown * ROW_HEIGHT, 1))
-	window.empty:SetText(shown == 0 and EmptyText(filter, bankOnly) or "")
-	window.status:SetText(shown > 0 and StatusText(#results, bankOnly) or "")
+	window.empty:SetText(shown == 0 and EmptyText(filter, bankOnly, loading) or "")
+	window.status:SetText(shown > 0 and StatusText(#results, bankOnly, loading) or "")
 end
 
 -- Bag changes and item names arriving from the server come in bursts; redraw once for each.
@@ -153,6 +158,22 @@ local function RefreshFromTop()
 	Refresh()
 end
 
+-- The status line only has room for a few dates; this lists every bank.
+local function ShowBankDates(box)
+	GameTooltip:SetOwner(box, "ANCHOR_RIGHT")
+	GameTooltip:SetText("Banks only")
+	local dates = ns.Inventory:BankDates()
+	if #dates == 0 then
+		GameTooltip:AddLine("No bank seen yet.", 1, 1, 1)
+	else
+		GameTooltip:AddLine("Last seen:", 0.72, 0.72, 0.72)
+		for i = 1, #dates do
+			GameTooltip:AddLine(dates[i], 1, 1, 1)
+		end
+	end
+	GameTooltip:Show()
+end
+
 local function Build()
 	window = ns.UI.Window("ZephyrFindWindow", WIDTH, HEIGHT)
 	window.title:SetText("Find an item")
@@ -160,11 +181,19 @@ local function Build()
 
 	window.search = ns.UI.SearchBox(window, 230, RefreshFromTop, "Item name")
 	window.search:SetPoint("TOPLEFT", 26, -46)
+	-- The box has focus from the start, so one Escape should close the window.
+	window.search:SetScript("OnEscapePressed", function()
+		window:Hide()
+	end)
 
 	window.bankOnly = CreateFrame("CheckButton", nil, window, "UICheckButtonTemplate")
 	window.bankOnly:SetSize(24, 24)
 	window.bankOnly:SetPoint("LEFT", window.search, "RIGHT", 14, 0)
 	window.bankOnly:SetScript("OnClick", RefreshFromTop)
+	window.bankOnly:SetScript("OnEnter", ShowBankDates)
+	window.bankOnly:SetScript("OnLeave", function()
+		GameTooltip:Hide()
+	end)
 	local label = window:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	label:SetPoint("LEFT", window.bankOnly, "RIGHT", 2, 0)
 	label:SetText("Banks only")

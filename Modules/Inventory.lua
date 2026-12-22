@@ -11,6 +11,8 @@ local MAX_TOOLTIP_CHARS = 8
 local SCAN_DELAY = 0.5
 local bankOpen = false
 local bagScanPending = false
+-- Items whose name the game was asked for this session, and those it has no data for.
+local requested, unknown = {}, {}
 
 local function Scan(ids)
 	local counts = {}
@@ -130,34 +132,40 @@ local function AddTooltipLines(tooltip, itemID)
 			tooltip:AddDoubleLine(ns:ColoredName(holder.key, holder.class), Inventory:CountText(holder), 1, 1, 1, 1, 1, 1)
 		end
 	end
+	if #holders > MAX_TOOLTIP_CHARS then
+		tooltip:AddLine((#holders - MAX_TOOLTIP_CHARS) .. " more characters", 0.72, 0.72, 0.72)
+	end
 	if #holders > 1 then
 		tooltip:AddDoubleLine("Total", tostring(total), 1, 0.82, 0, 1, 0.82, 0)
 	end
 	tooltip:Show()
 end
 
--- Name and quality of an item. Asks the game to load items it has not seen this session.
+-- Name and quality of an item, and whether the name is still loading. Each unseen item is
+-- requested once; asking again on every redraw would never end for an item that cannot load.
 local function ItemName(itemID)
 	local name, quality, _
 	if C_Item and C_Item.GetItemInfo then
 		name, _, quality = C_Item.GetItemInfo(itemID)
 	end
 	if type(name) == "string" then
-		return name, quality
+		return name, quality, false
 	end
-	if C_Item and C_Item.RequestLoadItemDataByID then
+	if not requested[itemID] and C_Item and C_Item.RequestLoadItemDataByID then
+		requested[itemID] = true
 		C_Item.RequestLoadItemDataByID(itemID)
 	end
-	return "item " .. itemID, nil
+	return "item " .. itemID, nil, not unknown[itemID]
 end
 
 -- Items on any character whose name contains filter (nil or "" for all), sorted by name:
 -- { { itemID, name, quality, total, holders }, ... }. bankOnly counts only what is in banks.
+-- The second return is how many item names are still loading, which a filter cannot match yet.
 function Inventory:Search(filter, bankOnly)
 	local global = ns:AccountData()
-	local found, results = {}, {}
+	local found, results, loading = {}, {}, 0
 	if not global then
-		return results
+		return results, loading
 	end
 	filter = filter and filter ~= "" and filter:lower() or nil
 	for key, char in pairs(global.chars) do
@@ -178,7 +186,11 @@ function Inventory:Search(filter, bankOnly)
 		end
 	end
 	for itemID, item in pairs(found) do
-		item.name, item.quality = ItemName(itemID)
+		local pending
+		item.name, item.quality, pending = ItemName(itemID)
+		if pending then
+			loading = loading + 1
+		end
 		if not filter or item.name:lower():find(filter, 1, true) then
 			item.holders = {}
 			for _, holder in pairs(item.byChar) do
@@ -195,10 +207,10 @@ function Inventory:Search(filter, bankOnly)
 		end
 		return a.itemID < b.itemID
 	end)
-	return results
+	return results, loading
 end
 
--- "Mira 12 Dec, Bo 3 Dec": when each remembered bank was last seen.
+-- { "Mira 12 Dec", "Bo 3 Dec" }: when each remembered bank was last seen.
 function Inventory:BankDates()
 	local global = ns:AccountData()
 	local parts = {}
@@ -208,7 +220,7 @@ function Inventory:BankDates()
 			parts[#parts + 1] = ns:ShortName(key) .. " " .. date("%d %b", char.bankUpdated)
 		end
 	end
-	return table.concat(parts, ", ")
+	return parts
 end
 
 ns:RegisterModule({
@@ -232,8 +244,15 @@ ns:RegisterModule({
 		frame:RegisterEvent("BAG_UPDATE_DELAYED")
 		frame:RegisterEvent("BANKFRAME_OPENED")
 		frame:RegisterEvent("BANKFRAME_CLOSED")
+		frame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 		pcall(frame.RegisterEvent, frame, "PLAYERBANKSLOTS_CHANGED")
-		frame:SetScript("OnEvent", function(_, event)
+		frame:SetScript("OnEvent", function(_, event, itemID, success)
+			if event == "GET_ITEM_INFO_RECEIVED" then
+				if itemID and success == false then
+					unknown[itemID] = true
+				end
+				return
+			end
 			if event == "BANKFRAME_CLOSED" then
 				bankOpen = false
 				return

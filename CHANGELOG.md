@@ -25,6 +25,7 @@ A search window for all your characters, restocking from the bank, and a round o
 - Full bags no longer stop the mailbox without a word. Zephyr says so, and still takes the gold.
 - One item you can't carry more of no longer blocks the rest of your mail.
 - Bank tabs are counted, not only bank bags.
+- Clearing a number box in the settings keeps the old value. It used to jump to the highest one.
 - `/zephyr keep` and `/zephyr sellitem` take the item off the other list, the same as the settings page does.
 
 # 1.4.0 - Release

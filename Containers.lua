@@ -71,6 +71,7 @@ end
 -- because using an item with the bank closed would really use it. done(moved) runs at the end.
 function Containers.Move(queue, done)
 	if moving then
+		ns:Print("Still moving items. Try again in a moment.")
 		return
 	end
 	if not CanMove() then

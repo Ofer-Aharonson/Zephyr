@@ -79,6 +79,7 @@ local function Dropdown(inner, y, spec)
 	local drop = ns.UI.Dropdown(inner, spec.width or 170, {
 		items = spec.items,
 		empty = spec.empty or "",
+		emptyMenu = spec.emptyMenu,
 		onSelect = function(key)
 			spec.set(key)
 			ns:OnOptionsChanged()
