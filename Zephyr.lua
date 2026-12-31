@@ -35,7 +35,6 @@ local defaults = {
 	stand = { enabled = true },
 	delete = { enabled = true },
 	output = { sell = "chat", repair = "chat", restock = "chat", mail = "chat", info = "chat" },
-	quickPanel = {},
 	modules = {},
 	moduleOpts = {},
 }
@@ -170,7 +169,6 @@ function ns:OnOptionsChanged()
 	if ns.Settings and ns.Settings.Refresh then
 		ns.Settings:Refresh()
 	end
-	if ns.QuickPanel and ns.QuickPanel.Refresh then ns.QuickPanel:Refresh() end
 	if ns.Modules then
 		ns.Modules:Refresh()
 	end
@@ -180,7 +178,8 @@ end
 -- failing feature cannot stop the rest.
 local START_ORDER = {
 	"Loot", "Vendor", "Marks", "Settings", "Mail", "Quest", "GossipKeys", "Cinematic", "Stand",
-	"Delete", "Trainer", "History", "Tooltip", "Modules", "Welcome",
+	"Delete", "Trainer", "History", "Tooltip", "Modules", "MinimapButton",
+	"Welcome",
 }
 
 -- Settings bind at login, not when saved variables load: on Forever the surname that is part of

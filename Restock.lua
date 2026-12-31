@@ -171,11 +171,8 @@ local function AddHoveredRestock()
 		return
 	end
 	local _, _, _, stack = MerchantItemInfo(hoveredMerchant)
-	ns:SetRestock(itemID, (stack and stack > 0) and stack or 1)
+	ns.ItemLists:Add("restock", itemID, (stack and stack > 0) and stack or 1)
 	ns:Print("Will restock " .. ns:ItemLabel(itemID))
-	if ns.Settings and ns.Settings.Refresh then
-		ns.Settings:Refresh()
-	end
 end
 
 function Vendor.HookMerchantButtons()

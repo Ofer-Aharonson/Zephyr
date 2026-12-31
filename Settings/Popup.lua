@@ -15,7 +15,8 @@ local DIALOG_BACKDROP = {
 function ns.UI.Confirm(text, onAccept)
 	if not StaticPopupDialogs.ZEPHYR_CONFIRM then
 		StaticPopupDialogs.ZEPHYR_CONFIRM = {
-			text = "",
+			-- The message goes in as an argument: a % in a profile name would break the pattern.
+			text = "%s",
 			button1 = YES,
 			button2 = CANCEL,
 			OnAccept = function(dialog, data)
@@ -37,12 +38,30 @@ function ns.UI.Confirm(text, onAccept)
 			preferredIndex = 3,
 		}
 	end
-	StaticPopupDialogs.ZEPHYR_CONFIRM.text = text
 	StaticPopupDialogs.ZEPHYR_CONFIRM.onAccept = onAccept
-	local dialog = StaticPopup_Show("ZEPHYR_CONFIRM")
+	local dialog = StaticPopup_Show("ZEPHYR_CONFIRM", text)
 	if dialog then
 		dialog.data = { onAccept = onAccept }
 	end
+end
+
+-- Drag anywhere to move. onMoved runs when the player lets go.
+function ns.UI.MakeMovable(window, onMoved)
+	window:EnableMouse(true)
+	window:SetMovable(true)
+	window:SetClampedToScreen(true)
+	window:RegisterForDrag("LeftButton")
+	window:SetScript("OnDragStart", function(self)
+		self:StartMoving()
+	end)
+	window:SetScript("OnDragStop", function(self)
+		self:StopMovingOrSizing()
+		-- StartMoving hands the position to the game's layout file; Zephyr places it itself.
+		self:SetUserPlaced(false)
+		if onMoved then
+			onMoved()
+		end
+	end)
 end
 
 -- An empty movable dialog with a title and a Close button. Escape closes it, which is why it
@@ -53,16 +72,7 @@ function ns.UI.Window(name, width, height)
 	window:SetPoint("CENTER")
 	window:SetFrameStrata("DIALOG")
 	window:SetBackdrop(DIALOG_BACKDROP)
-	window:EnableMouse(true)
-	window:SetMovable(true)
-	window:SetClampedToScreen(true)
-	window:RegisterForDrag("LeftButton")
-	window:SetScript("OnDragStart", function(self)
-		self:StartMoving()
-	end)
-	window:SetScript("OnDragStop", function(self)
-		self:StopMovingOrSizing()
-	end)
+	ns.UI.MakeMovable(window)
 	if window.SetToplevel then
 		window:SetToplevel(true)
 	end
@@ -111,6 +121,12 @@ local function EnsureTextPopup()
 	scroll:SetPoint("BOTTOMRIGHT", -32, 16)
 	popup.scroll = scroll
 
+	-- Only for typing or pasting. Reports keep the dark background their colors are made for.
+	popup.paper = CreateFrame("Frame", nil, popup)
+	popup.paper:SetPoint("TOPLEFT", scroll, "TOPLEFT", -4, 4)
+	popup.paper:SetPoint("BOTTOMRIGHT", scroll, "BOTTOMRIGHT", 4, -4)
+	ns.UI.Paper(popup.paper)(true)
+
 	local edit = CreateFrame("EditBox", nil, scroll)
 	edit:SetMultiLine(true)
 	edit:SetAutoFocus(false)
@@ -119,7 +135,6 @@ local function EnsureTextPopup()
 	edit:SetFontObject(ChatFontNormal or GameFontHighlight)
 	edit:SetTextInsets(6, 6, 6, 6)
 	edit:SetMaxLetters(999999)
-	edit:SetTextColor(1, 0.95, 0.82)
 	scroll:SetScrollChild(edit)
 	popup.edit = edit
 
@@ -182,7 +197,12 @@ function ns.UI.TextPopup(title, text, spec)
 	popup.title:SetText(title or "")
 	popup.editGuard = true
 	popup.edit:SetText(popup.saved)
-	popup.edit:SetTextColor(1, 0.95, 0.82)
+	popup.paper:SetShown(not popup.readOnly)
+	if popup.readOnly then
+		popup.edit:SetTextColor(1, 0.95, 0.82)
+	else
+		ns.UI.PaperText(popup.edit)
+	end
 	popup.editGuard = false
 	FitEdit(popup.edit)
 	if spec.editable and spec.button then

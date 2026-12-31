@@ -26,7 +26,7 @@ Hold <span style="color:#2ecc71">**Shift**</span> to make it skip a window.
 
 You can turn off any of these.
 
-*   <span style="color:#2ecc71">**Item search**</span> - `/zephyr find` opens a window that searches the bags, bank and mail of all your characters. Item tooltips show the same numbers.
+*   <span style="color:#2ecc71">**Item search**</span> - `/zephyr find` searches the bags, bank and mail of all your characters. Item tooltips show the same numbers.
 *   <span style="color:#3498db">**Alt mail**</span> - remembers what's sitting in each character's mailbox and nags you when something has 3 days left.
 *   <span style="color:#9b59b6">**Bank buttons**</span> - Deposit puts your trade goods in the bank. Restock takes what you're short of back out.
 *   <span style="color:#f1c40f">**Reward coin**</span> - puts a coin on the quest reward that vendors for the most. It has no idea what's good for your class.
@@ -56,13 +56,13 @@ You can turn off any of these.
 
 ## <span style="color:#f1c40f">Settings</span>
 
-Options → AddOns → Zephyr, or `/zephyr settings`. The pages are sorted by what you're doing: questing, vendors and mail, bags and bank, and so on. Hover an option and it tells you what it does and what it never does.
+Click the minimap button, or type `/zephyr`. The pages are sorted by what you're doing: questing, vendors and mail, bags and bank, and so on. Hover an option and it tells you what it does and what it never does.
 
 ---
 
 ## <span style="color:#f1c40f">Commands</span>
 
-*   `/zephyr` opens a small panel with the main switches.
+*   `/zephyr` opens and closes the window.
 *   `/zephyr find <item>` searches all your characters. `/zephyr bank` only looks in banks.
 *   `/zephyr mailbox` lists the mail waiting on your alts.
 *   `/zephyr keep [link or id]` and `/zephyr sellitem [link or id]` add an item to your Keep or Sell list.

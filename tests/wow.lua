@@ -87,6 +87,35 @@ local function NewFrame(world, name, parent)
 			self.scripts.OnClick(self, "LeftButton")
 		end
 	end
+	-- The game's dropdown: the generator describes the menu, MenuLines and Pick read and use it.
+	function methods:SetupMenu(generator)
+		self.menuGenerator = generator
+	end
+	function methods:MenuLines()
+		local lines = {}
+		self.menuGenerator(self, {
+			SetScrollMode = function() end,
+			CreateTitle = function(_, text)
+				lines[#lines + 1] = { text = text }
+			end,
+			CreateRadio = function(_, text, isSelected, setSelected, key)
+				lines[#lines + 1] = { text = text, key = key, selected = isSelected(key), pick = setSelected }
+			end,
+		})
+		return lines
+	end
+	function methods:HasLine(text)
+		for _, line in ipairs(self:MenuLines()) do
+			if line.text == text then
+				return line
+			end
+		end
+	end
+	function methods:Pick(text)
+		local line = self:HasLine(text)
+		assert(line and line.pick, "no menu line called " .. text)
+		line.pick(line.key)
+	end
 	function methods:AddMessage(message)
 		world.chat[#world.chat + 1] = tostring(message)
 	end
@@ -455,6 +484,15 @@ local function InstallBasics(world, G)
 		return frame
 	end
 	G.UIParent = NewFrame(world, "UIParent")
+	G.Minimap = NewFrame(world, "Minimap")
+	G.GetCursorInfo = function()
+		if world.cursor then
+			return "item", world.cursor, Link(world, world.cursor)
+		end
+	end
+	G.ClearCursor = function()
+		world.cursor = nil
+	end
 	G.DEFAULT_CHAT_FRAME = NewFrame(world, "ChatFrame1")
 	G.GameTooltip = NewFrame(world, "GameTooltip")
 	G.UIErrorsFrame = NewFrame(world, "UIErrorsFrame")

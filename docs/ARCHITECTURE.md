@@ -52,17 +52,25 @@ Account-wide data about characters (bags, bank, mail, gold, level stats) lives i
 
 ## Slash commands
 
-`Commands.lua` maps each `/zephyr` word to one function. `/zephyr` alone opens the quick panel. A word that is not in the table goes to the optional modules (`Modules:HandleCommand`), and an unknown word prints the help.
+`Commands.lua` maps each `/zephyr` word to one function. `/zephyr` alone opens or closes the Zephyr window. A word that is not in the table goes to the optional modules (`Modules:HandleCommand`), and an unknown word prints the help.
 
 ## Settings UI
 
-The settings UI lives in the `Settings` folder. `Settings/Core.lua` keeps the page registry on `ns.Settings` (`AddPage`, `Start`, `Open`, `Refresh`). `Settings/UI.lua` holds the shared helpers on `ns.UI` (rows, buttons, search box, styles), `Settings/Dropdown.lua` the dropdown, and `Settings/Popup.lua` the confirm question, the dialog shell (`ns.UI.Window`) and the text window. `Settings/Layout.lua` builds a page from a plain list of rows. Each `Settings/Page*.lua` file registers one page that is built the first time it is shown. `Start()` builds only empty canvases. `/zephyr settings` calls `Open()`.
+Zephyr has one window of its own, in the `Settings` folder. The game's Options → AddOns page for Zephyr only holds a button that opens it.
 
-When `Settings.RegisterCanvasLayoutCategory` is present, the General page is registered as the Zephyr category and every other page is a subcategory (`RegisterCanvasLayoutSubcategory`), then `RegisterAddOnCategory`. `Open()` calls `Settings.OpenToCategory` with the category id, the category object, or the name `Zephyr`. When that API is missing and `InterfaceOptions_AddCategory` exists, the general panel is registered the old way and `Open()` calls `InterfaceOptionsFrame_OpenToCategory`.
+- `Core.lua` keeps the page registry on `ns.Settings` (`AddPage`, `GetPage`) and registers the options button.
+- `Window.lua` draws the window and the side menu: `Open(key, ...)`, `Select`, `Hide`, `Toggle`, `Refresh`. Its place on screen is saved in `global.window`.
+- `UI.lua` has the page canvas, headers, checkbox rows and buttons. `Controls.lua` and `Dropdown.lua` have the things to pick from, `Fields.lua` the few places to type, `Popup.lua` the confirm question and the text window.
+- `Layout.lua` builds a page from a plain list of rows.
+- Each `Page*.lua` file registers one page.
 
-Pages: Zephyr (this session, quick buttons, find an item), Questing, Vendors and mail, Bags and bank, Progress, Chat and tooltips, Keep and sell lists, Restock, Profiles and About. Pages draw no background of their own; they sit on the game's settings window.
+The window is built when it is first opened, and each page when it is first chosen. `Refresh` only redraws the page on screen.
 
-Lists shows your bag items, the keep list (`vendor.neverSell`) and the sell list (`vendor.alwaysSell`), with a filter box. Left-click a bag icon to keep it, right-click to sell it (it moves off the other list), use the x or right-click a row to remove it, or drop an item on the page. Restock stores `{ id, count }` rows and shows how many you have. Profiles has a profile dropdown, create, copy, delete, reset, and text export/import (`Profiles.lua`, parsed by hand, never run as code).
+The code is loaded at login with the rest of the addon. A separate load-on-demand addon was measured and left out: the whole folder is about 200 KB and 5 ms, and the split needs a second folder and a public global to share `ns`.
+
+Pages: Home, Find an item, My items, Questing, Vendors and mail, Bags and bank, Progress, Chat and tooltips, Profiles, About and help.
+
+My items shows the items in your bags, your bank or on all your characters. Clicking one puts it on the chosen list or takes it off: Keep (`vendor.neverSell`), Sell (`vendor.alwaysSell`) or Restock (`{ id, count }` rows). Sell excludes the other two, since Restock never buys back something on the Sell list. A new Restock amount comes from this character's bags only, whatever list of items is shown. Profiles can be shared as text (`Profiles.lua`, parsed by hand, never run as code).
 
 ## Modules
 
@@ -85,11 +93,13 @@ Lists shows your bag items, the keep list (`vendor.neverSell`) and the sell list
 | Cinematic | `Cinematic.lua` | Stops in-game movies and hides talking-head popups when that option is on (it starts off) |
 | Stand | `Stand.lua` | Dismounts or stands when loot, a flight, or an interact was refused; Welcoming Campfire (spell 1229739) keeps you seated |
 | Delete | `Delete.lua` | Confirms the delete popup for a poor-quality item on the cursor |
-| Settings | `Settings/*.lua` | The options pages above |
+| Settings | `Settings/*.lua` | The Zephyr window and its pages, described above |
+| Features | `Features.lua` | The main switches, shared by Home and the minimap tooltip |
+| Item lists | `ItemLists.lua` | Reads and changes the Keep, Sell and Restock lists, and lists the items there are to pick from |
 | Output, Stats | `Output.lua`, `Stats.lua` | Chat message modes, last-visit summaries, and the `/zephyr status` report |
 | Profiles | `Profiles.lua` | Export and import of a profile as text (hand-parsed, never run as code) |
-| Optional modules | `Modules.lua`, `Modules/*.lua` | The registry and the switchable extras: alt inventory and its search window, alt mail, bag value, bank buttons, best-selling reward, gold, XP, reputation, instances, party quests, chat, tooltips |
-| QuickPanel, Compartment | `QuickPanel.lua`, `Compartment.lua` | The quick toggle panel and the addon-list entry |
+| Optional modules | `Modules.lua`, `Modules/*.lua` | The registry and the switchable extras: alt inventory and its search, alt mail, bag value, bank buttons, best-selling reward, gold, XP, reputation, instances, party quests, chat, tooltips |
+| MinimapButton, Compartment | `MinimapButton.lua`, `Compartment.lua` | The minimap button and the addon-list entry. Both open the window |
 
 Quest and gossip details that the table line compresses: a new quest (`QUEST_DETAIL`), a shared quest (`QUEST_ACCEPT_CONFIRM`), and a reward list with more than one choice stay on screen. `GetQuestMoneyToGet() > 0`, or a required item of the trade goods class while `quest.protectGoods` is on, leaves the turn-in up and stops further quest clicks on that NPC. A single gossip option is selected only for vendor, trainer, binder, banker, innkeeper, mailbox or mail, or stable or stablemaster. Taxi, battlemaster, healer, and spirit healer stay on the gossip window. Zephyr does not choose a flight destination.
 

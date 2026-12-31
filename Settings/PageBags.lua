@@ -9,6 +9,12 @@ local CORNERS = {
 	{ key = "BOTTOMRIGHT", text = "Bottom right" },
 }
 
+local SIZES = {
+	{ key = 12, text = "Small" },
+	{ key = 16, text = "Medium" },
+	{ key = 22, text = "Large" },
+}
+
 local function VendorFlag(field, default)
 	return function()
 		local value = ns.db.vendor[field]
@@ -35,15 +41,16 @@ ns.Layout:Page("bags", "Bags and bank", {
 	{ header = "Marks on bag items" },
 	{ check = { name = "Coin on items to sell", desc = "Items on your Sell list get a coin in the corner.", get = coinGet, set = coinSet } },
 	{ check = { name = "Check on items to keep", desc = "Items on your Keep list get a check mark.", get = checkGet, set = checkSet } },
-	{ dropdown = { label = "Mark corner", items = function()
+	{ choices = { label = "Mark corner", items = function()
 		return CORNERS
 	end, get = function()
 		return ns.db.vendor.markCorner or "TOPLEFT"
 	end, set = function(key)
 		ns.db.vendor.markCorner = key
 	end } },
-	{ number = { label = "Mark size", min = 8, max = 32, suffix = "pixels.",
-		get = function()
+	{ choices = { label = "Mark size", items = function()
+		return SIZES
+	end, get = function()
 			return tonumber(ns.db.vendor.markSize) or 16
 		end,
 		set = function(value)
@@ -60,4 +67,4 @@ ns.Layout:Page("bags", "Bags and bank", {
 			return ns:ModuleOn("inventory")
 		end },
 	} },
-})
+}, { section = "Settings" })

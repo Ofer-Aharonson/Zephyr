@@ -30,7 +30,7 @@ local function PrintHelp()
 	ns:Print("cinematic " .. OnOff(db.cinematic.enabled))
 	ns:Print("stand " .. OnOff(db.stand.enabled) .. "  delete " .. OnOff(db.delete.enabled))
 	ns:Print("keep " .. CountKeys(db.vendor.neverSell) .. "  sellitem " .. CountKeys(db.vendor.alwaysSell))
-	ns:Print("/zephyr opens the quick panel")
+	ns:Print("/zephyr opens the Zephyr window")
 	ns:Print("/zephyr loot|sell|repair|mail|quest|gossip|keys|cinematic|stand|delete")
 	ns:Print("/zephyr debug|marks|lists|settings")
 	ns:Print("/zephyr keep|unkeep|sellitem|unsell [link|id]")
@@ -76,21 +76,18 @@ local function GoldArg(word, rest)
 	return math.floor(gold * 10000 + 0.5)
 end
 
--- A command that puts an item on one of the lists, or takes it off. Adding to one list
--- removes it from the other, the same as the Lists page does.
-local function ListCommand(word, listField, otherField, add, message)
+-- A command that puts an item on the Keep or Sell list, or takes it off.
+local function ListCommand(word, mode, add, message)
 	return function(rest)
 		local itemID = ns:ItemIDFromArg(rest)
 		if not itemID then
 			ns:Print("usage: /zephyr " .. word .. " [link|id]")
 			return
 		end
-		ns.db.vendor[listField][itemID] = add or nil
 		if add then
-			ns.db.vendor[otherField][itemID] = nil
-		end
-		if ns.Marks then
-			ns.Marks:Update()
+			ns.ItemLists:Add(mode, itemID)
+		else
+			ns.ItemLists:Remove(mode, itemID)
 		end
 		ns:Print(message .. ns:ItemLabel(itemID))
 	end
@@ -129,10 +126,10 @@ local COMMANDS = {
 	session = HistoryCommand("SessionLines"),
 	log = HistoryCommand("ActionLines"),
 	lootlog = HistoryCommand("LootLines"),
-	keep = ListCommand("keep", "neverSell", "alwaysSell", true, "will not sell "),
-	unkeep = ListCommand("unkeep", "neverSell", "alwaysSell", false, "removed from never-sell: "),
-	sellitem = ListCommand("sellitem", "alwaysSell", "neverSell", true, "will sell "),
-	unsell = ListCommand("unsell", "alwaysSell", "neverSell", false, "removed from always-sell: "),
+	keep = ListCommand("keep", "keep", true, "will not sell "),
+	unkeep = ListCommand("unkeep", "keep", false, "removed from never-sell: "),
+	sellitem = ListCommand("sellitem", "sell", true, "will sell "),
+	unsell = ListCommand("unsell", "sell", false, "removed from always-sell: "),
 }
 
 function COMMANDS.output(rest)
@@ -201,11 +198,7 @@ function COMMANDS.preview()
 end
 
 function COMMANDS.settings()
-	if ns.Settings and ns.Settings.Open then
-		ns.Settings:Open()
-	else
-		ns:Print("settings panel is not available on this client")
-	end
+	ns.Settings:Open()
 end
 
 function COMMANDS.lists()
@@ -230,11 +223,7 @@ SlashCmdList.ZEPHYR = function(msg)
 	local cmd, rest = msg:match("^(%S+)%s*(.*)$")
 	cmd = cmd and cmd:lower() or ""
 	if cmd == "" then
-		if ns.QuickPanel and ns.QuickPanel.Toggle then
-			ns.QuickPanel:Toggle()
-		else
-			PrintHelp()
-		end
+		ns.Settings:Toggle()
 		return
 	end
 	if COMMANDS[cmd] then

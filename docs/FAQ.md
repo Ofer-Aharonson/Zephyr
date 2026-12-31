@@ -16,10 +16,10 @@ No. COD mail stays in the mailbox. Everything else gets emptied: gold first, the
 Something about it needs you: the turn-in costs gold or takes trade goods, there's more than one reward to choose from, or it's a new or shared quest. Zephyr only takes the finished, free, one-reward turn-ins.
 
 **Can restocking spend all my gold?**
-Not if you set a gold floor (Settings → Vendors and mail, or `/zephyr goldfloor <gold>`). Restocking stops before it takes you below that. Repairs go first.
+Not if you set a gold floor (on the Vendors and mail page, or `/zephyr goldfloor <gold>`). Restocking stops before it takes you below that. Repairs go first.
 
 **How do I remove a character I deleted?**
-Settings → Progress → Forget a character, or `/zephyr forget <name>`. Zephyr asks first. If the character still exists, it comes back when you log in to it.
+Use Forget a character on the Progress page, or `/zephyr forget <name>`. Zephyr asks first. If the character still exists, it comes back when you log in to it.
 
 **How do I stop it for one window?**
 Hold Shift. Loot, vendors, mail, quests and gossip all wait while Shift is down.
@@ -28,4 +28,4 @@ Hold Shift. Loot, vendors, mail, quests and gossip all wait while Shift is down.
 It spends your gold. The popup shows how many skills and the total cost before anything is bought.
 
 **Will it sell something I want to keep?**
-Only grey items and things you put on your sell list. Put an item on the Keep list (Settings → Lists) and it will never be sold. You can also set a sell limit on the Vendors page, and everything sold can be bought back from the merchant's Buyback tab.
+Only grey items and things you put on your sell list. Put an item on the Keep list (on the My items page) and it will never be sold. You can also set a sell limit on the Vendors page, and everything sold can be bought back from the merchant's Buyback tab.

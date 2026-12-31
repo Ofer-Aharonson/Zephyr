@@ -10,7 +10,7 @@ In a group with master loot or round robin, the window stays up and Zephyr only 
 
 ## The vendor didn't sell my junk
 
-- Check that **Sell junk** is on (`/zephyr` opens the quick panel).
+- Check that **Sell junk** is on (type `/zephyr`, it's on the first page).
 - Don't hold Shift when you open the merchant.
 - Items on your Keep list are never sold. Non-grey items sell only if they're on your Sell list.
 - If chat says it stopped after 40 items, talk to the merchant again.

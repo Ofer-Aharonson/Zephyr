@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Where Zephyr's messages go, chat extras, tooltip extras, and debug.
+-- Where Zephyr's messages go, chat extras and tooltip extras.
 
 local MODES = {
 	{ key = "chat", text = "Chat" },
@@ -9,7 +9,7 @@ local MODES = {
 }
 
 local function Output(kind, label)
-	return { dropdown = {
+	return { choices = {
 		label = label,
 		items = function()
 			return MODES
@@ -51,13 +51,4 @@ ns.Layout:Page("chat", "Chat and tooltips", {
 	{ header = "Tooltips" },
 	{ module = "playertip" },
 	{ module = "ids" },
-
-	{ header = "Troubleshooting" },
-	{ check = { name = "Debug messages", desc = "Prints what Zephyr is doing to chat. Useful when reporting a bug.",
-		get = function()
-			return ns.db.debug
-		end,
-		set = function(value)
-			ns.db.debug = value
-		end } },
-})
+}, { section = "Settings" })
