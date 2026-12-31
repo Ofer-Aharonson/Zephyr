@@ -8,6 +8,7 @@ local _, ns = ...
 --   top      pixels above the scrolling part, for controls that stay put
 --   live     refresh when bags, money or XP change, or an item name arrives
 --   open     open(canvas, ...) runs when the page is opened with arguments
+--   hidden   not in the menu; opened by other pages, with Back to return
 --   focus    focus(canvas) runs when the player picks the page from the menu
 
 local SettingsUI = { pages = {} }
@@ -23,6 +24,16 @@ function SettingsUI:GetPage(key)
 			return self.pages[i]
 		end
 	end
+end
+
+function SettingsUI:MenuPages()
+	local shown = {}
+	for _, page in ipairs(self.pages) do
+		if not page.hidden then
+			shown[#shown + 1] = page
+		end
+	end
+	return shown
 end
 
 local function OptionsPage()

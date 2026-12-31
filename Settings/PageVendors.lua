@@ -43,9 +43,9 @@ local function ChooseItems(list)
 end
 
 local function Preview()
-	if ns.Vendor and ns.Vendor.PreviewLines then
-		ns:PrintLines(ns.Vendor:PreviewLines())
-	end
+	ns.Settings:ShowReport("What would be sold", function()
+		return ns.Vendor:PreviewLines()
+	end)
 end
 
 local function Vendor(field)
@@ -75,7 +75,7 @@ ns.Layout:Page("vendors", "Vendors and mail", {
 	{ check = { name = "Repair", desc = "Repairs your gear with your own gold at a merchant that can repair.",
 		never = "Never uses guild funds. Never repairs if you cannot pay.",
 		get = repairGet, set = repairSet } },
-	{ slider = { label = "Repair below", desc = "Average durability. Broken pieces are always mended.",
+	{ slider = { label = "Repair below", desc = "Your gear's average durability. Broken gear gets repaired either way.",
 		min = 5, max = 100, step = 5,
 		format = function(value)
 			return value .. "%"
@@ -106,7 +106,9 @@ ns.Layout:Page("vendors", "Vendors and mail", {
 		end } },
 	{ module = "altmail" },
 	{ buttons = { { text = "Mail on all characters", width = 180, onClick = function()
-		ns.Modules:HandleCommand("mailbox", "")
+		ns.Settings:ShowReport("Mail on all characters", function()
+			return ns.AltMail:ReportLines()
+		end)
 	end, shown = function()
 		return ns:ModuleOn("altmail")
 	end } } },

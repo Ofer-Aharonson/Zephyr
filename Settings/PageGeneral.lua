@@ -6,7 +6,9 @@ local COLUMNS, CELL_HEIGHT = 3, 32
 
 local function Report(title, method)
 	return function()
-		ns.UI.TextPopup(title, table.concat(ns.History[method](ns.History), "\n"), { editable = false })
+		ns.Settings:ShowReport(title, function()
+			return ns.History[method](ns.History)
+		end)
 	end
 end
 
@@ -55,7 +57,7 @@ ns.Layout:Page("general", "Home", {
 	{ note = "Hold Shift to make Zephyr skip a window.", height = 20 },
 
 	{ header = "Minimap" },
-	{ check = { name = "Minimap button", desc = "Opens this window. Typing /zephyr does the same.",
+	{ check = { name = "Minimap button", desc = "Shows the Zephyr button on the minimap.",
 		get = function()
 			return ns.MinimapButton:IsOn()
 		end,

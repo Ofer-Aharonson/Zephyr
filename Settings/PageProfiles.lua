@@ -67,18 +67,14 @@ local function NewProfileRow(inner, y)
 end
 
 local function Export()
-	ns.UI.TextPopup("Export profile", ns:ExportProfile(), { editable = false })
+	ns.UI.CopyPopup("Export profile", ns:ExportProfile())
 end
 
 local function Import()
-	ns.UI.TextPopup("Import profile", "", {
-		editable = true,
-		button = "Import",
-		onAccept = function(text)
-			local _, message = ns:ImportProfile(text, ns:FreeProfileName("Imported"))
-			ns:Print(message)
-		end,
-	})
+	ns.UI.PastePopup("Import profile", "Import", function(text)
+		local _, message = ns:ImportProfile(text, ns:FreeProfileName("Imported"))
+		ns:Print(message)
+	end)
 end
 
 local function Reset()
@@ -97,10 +93,10 @@ ns.Layout:Page("profiles", "Profiles", {
 		set = function(name)
 			ns:UseProfile(name)
 		end } },
-	{ dropdown = { label = "Copy settings from", desc = "Replaces this profile's settings. Zephyr asks first.",
+	{ dropdown = { label = "Copy settings from", desc = "Replaces the settings you have now.",
 		width = 220, items = ProfileItems(false), empty = "Choose...", emptyMenu = "No other profiles",
 		get = Nothing, set = ConfirmCopy } },
-	{ dropdown = { label = "Delete a profile", desc = "Zephyr asks first.",
+	{ dropdown = { label = "Delete a profile", desc = "You can't delete the one you're using.",
 		width = 220, items = ProfileItems(false), empty = "Choose...", emptyMenu = "No other profiles",
 		get = Nothing, set = ConfirmDelete } },
 

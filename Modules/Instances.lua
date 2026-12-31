@@ -151,6 +151,9 @@ local function ReportLines()
 	return lines
 end
 
+-- For the button on the Progress page.
+ns.Instances = { ReportLines = ReportLines }
+
 ns:RegisterModule({
 	key = "instances",
 	name = "Instance limit",

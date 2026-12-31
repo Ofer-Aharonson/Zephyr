@@ -12,7 +12,7 @@ return function(T, World)
 		local w = World.new()
 		w:login()
 		local pages = w.ns.Settings.pages
-		T.eq(#pages, 10, "pages registered")
+		T.eq(#w.ns.Settings:MenuPages(), 10, "pages in the menu")
 		for i = 1, #pages do
 			w.ns.Settings:Open(pages[i].key)
 			T.ok(pages[i].canvas and pages[i].canvas:IsShown(), pages[i].key .. " is on screen")

@@ -42,11 +42,7 @@ local function ShowAddress(address)
 	if not address or address == "" then
 		return
 	end
-	if ns.UI and ns.UI.TextPopup then
-		ns.UI.TextPopup("Link (Ctrl+C to copy)", address, { editable = false })
-	else
-		ns:Print(address)
-	end
+	ns.UI.CopyPopup("Copy link", address)
 end
 
 local function AddressFrom(...)
@@ -84,12 +80,6 @@ local function InstallLinkHandler()
 	end
 end
 
-local function PlainText(text)
-	text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-	text = text:gsub("|H.-|h(.-)|h", "%1"):gsub("|T.-|t", ""):gsub("|A.-|a", "")
-	return text
-end
-
 local function CopyChat(frame)
 	frame = frame or (SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME)
 	if not frame or not frame.GetNumMessages or not frame.GetMessageInfo then
@@ -102,14 +92,14 @@ local function CopyChat(frame)
 	for i = first, count do
 		local text = frame:GetMessageInfo(i)
 		if type(text) == "string" and not ns:IsSecret(text) then
-			lines[#lines + 1] = PlainText(text)
+			lines[#lines + 1] = ns.UI.PlainText(text)
 		end
 	end
 	if #lines == 0 then
 		ns:Print("Nothing to copy.")
 		return
 	end
-	ns.UI.TextPopup("Chat (Ctrl+C to copy)", table.concat(lines, "\n"), { editable = false })
+	ns.UI.CopyPopup("Copy chat", table.concat(lines, "\n"))
 end
 
 local copyButtons = {}

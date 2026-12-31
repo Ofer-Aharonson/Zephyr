@@ -93,6 +93,9 @@ local function ReportLines()
 	return lines
 end
 
+-- For the button on the Progress page.
+ns.Reputation = { ReportLines = ReportLines }
+
 ns:RegisterModule({
 	key = "rep",
 	name = "Reputation",
