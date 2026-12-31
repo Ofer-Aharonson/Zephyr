@@ -4,7 +4,8 @@ local _, ns = ...
 -- lists are below, each item with a button to take it off.
 
 local ICON, GAP = 40, 5
-local MAX_ICONS = 160
+-- Icons shown at first, and added by each click on Show more.
+local ICONS_STEP = 160
 
 local SOURCES = {
 	{ key = "bags", text = "My bags" },
@@ -20,13 +21,14 @@ local KINDS = {
 }
 
 -- What the player last chose; kept while the game runs.
-local picked = { mode = "keep", source = "bags", kind = "all" }
+local picked = { mode = "keep", source = "bags", kind = "all", limit = ICONS_STEP }
 
 local function Field(name)
 	return function()
 		return picked[name]
 	end, function(key)
 		picked[name] = key
+		picked.limit = ICONS_STEP
 		ns.Settings:Refresh()
 	end
 end
@@ -114,7 +116,7 @@ end
 
 local function FillGrid(canvas, y)
 	local items = ns.ItemLists:Pickable(picked.source, picked.kind)
-	local shown = math.min(#items, MAX_ICONS)
+	local shown = math.min(#items, picked.limit)
 	local perRow = math.max(1, math.floor((canvas.inner:GetWidth() - 10) / (ICON + GAP)))
 	for i = 1, shown do
 		local button = GridButton(canvas, i)
@@ -133,7 +135,9 @@ local function FillGrid(canvas, y)
 	canvas.empty:SetText(shown == 0 and EmptyText() or "")
 	canvas.hint:SetShown(shown > 0)
 	canvas.hint:SetPoint("TOPLEFT", 10, y)
-	canvas.hint:SetText(#items > shown and ("Showing " .. shown .. " of " .. #items .. ". Pick a kind above to see fewer.")
+	canvas.more:SetShown(#items > shown)
+	canvas.more:SetPoint("TOPRIGHT", -10, y + 4)
+	canvas.hint:SetText(#items > shown and ("Showing " .. shown .. " of " .. #items .. " items.")
 		or ("Click an item to put it on " .. ns.ItemSections:Title(picked.mode) .. ", again to take it off. You can also drop items here."))
 	return y - 28
 end
@@ -182,6 +186,11 @@ local function Build(canvas)
 	ns.UI.Ink(canvas.empty, "ink")
 	canvas.hint = inner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 	ns.UI.Ink(canvas.hint, "soft")
+	canvas.more = ns.UI.Button(inner, "Show more", 100)
+	canvas.more:SetScript("OnClick", function()
+		picked.limit = picked.limit + ICONS_STEP
+		ns.Settings:Refresh()
+	end)
 
 	ns.ItemSections:Build(canvas)
 

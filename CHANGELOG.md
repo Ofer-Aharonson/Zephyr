@@ -1,6 +1,6 @@
-# Zephyr Changelog - 1.6.0 - Release
+# 1.6.0 - Release
 
-Zephyr has its own window now.
+The "what did I just type" update.
 
 ## New
 
@@ -15,7 +15,7 @@ Zephyr has its own window now.
 - Sell limit, gold floor, repair level and mark size are things you pick now. If you had an odd number like 7 gold, it stays.
 - The few boxes you still type in are light with dark text. They were dark with dark-ish text, and you mostly had to believe in what you typed.
 - Putting an item on the Sell list takes it off Restock, and the other way around. Zephyr never bought those back anyway, it just didn't mention it.
-- Reports like the loot log open inside the window, with a Back button. They used to open a floating text box with everything selected, which also took your keyboard. If you want to copy one, there's a button for that.
+- Reports like the loot log open inside the window, with a Back button. They used to open a floating text box with everything selected, which also took your keyboard, or just print to chat behind the window. If you want to copy one, there's a button for that.
 - The small panel that `/zephyr` used to open is gone. Its switches are on the Home page.
 
 ## Fixed

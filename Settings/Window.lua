@@ -128,6 +128,9 @@ local function Build()
 	window:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 	window:RegisterEvent("PLAYER_MONEY")
 	window:RegisterEvent("PLAYER_XP_UPDATE")
+	window:RegisterEvent("BANKFRAME_OPENED")
+	window:RegisterEvent("MAIL_INBOX_UPDATE")
+	window:RegisterEvent("CHAT_MSG_COMBAT_FACTION_CHANGE")
 	window:SetScript("OnEvent", QueueRefresh)
 end
 

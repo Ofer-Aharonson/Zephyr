@@ -330,4 +330,50 @@ return function(T, World)
 			end
 		end
 	end)
+
+	T.test("an old restock amount does not follow you to another profile or past a reset", function()
+		local w = Setup()
+		local lists = w.ns.ItemLists
+		w.ns:SetRestock(CLOTH, 200)
+		lists:Remove("restock", CLOTH)
+		T.eq(lists:SuggestedCount(CLOTH), 200, "same profile")
+		w.ns:ResetProfile()
+		T.eq(lists:SuggestedCount(CLOTH), 12, "after a reset")
+	end)
+
+	T.test("Show more reaches every item", function()
+		local w = Setup()
+		local bags = {}
+		for itemID = 1000, 1199 do
+			bags[itemID] = 1
+			w.items[itemID] = { name = "Thing " .. itemID, classID = 7 }
+		end
+		w.ns:AccountData().chars["Bo - TestRealm"] = { bags = bags }
+		w.ns.Settings:Open("items", "keep")
+		local page = Canvas(w, "items")
+		T.ok(not page.more:IsShown(), "no button for a few items")
+		page.sourceDrop:Pick("All my characters")
+		T.eq(Icon(w, 1199), nil, "the last one is not there yet")
+		page.more:Click()
+		T.ok(Icon(w, 1199), "now it is")
+		T.ok(not page.more:IsShown(), "nothing more to show")
+	end)
+
+	T.test("an open page follows the bank, mail and reputation", function()
+		local w = Setup()
+		w.ns.Settings:Open("items", "keep")
+		for _, event in ipairs({ "BANKFRAME_OPENED", "MAIL_INBOX_UPDATE", "CHAT_MSG_COMBAT_FACTION_CHANGE" }) do
+			local refreshed = 0
+			local page = w.ns.Settings:GetPage("items")
+			local before = page.refresh
+			page.refresh = function(...)
+				refreshed = refreshed + 1
+				return before(...)
+			end
+			w:fire(event, "")
+			w:advance(1)
+			page.refresh = before
+			T.ok(refreshed > 0, event)
+		end
+	end)
 end
