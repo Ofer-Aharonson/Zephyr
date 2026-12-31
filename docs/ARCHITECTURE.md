@@ -60,9 +60,10 @@ Zephyr has one window of its own, in the `Settings` folder. The game's Options â
 
 - `Core.lua` keeps the page registry on `ns.Settings` (`AddPage`, `GetPage`) and registers the options button.
 - `Window.lua` draws the window and the side menu: `Open(key, ...)`, `Select`, `Hide`, `Toggle`, `Refresh`. Its place on screen is saved in `global.window`.
-- `UI.lua` has the page canvas, headers, checkbox rows and buttons. `Controls.lua` and `Dropdown.lua` have the things to pick from, `Fields.lua` the few places to type, `Popup.lua` the confirm question and the text window.
+- `UI.lua` has the page canvas, headers, checkbox rows and buttons. `Controls.lua` and `Dropdown.lua` have the things to pick from, `Fields.lua` the few places to type, `Popup.lua` the confirm question, `TextPopup.lua` the small box for copying and pasting text.
 - `Layout.lua` builds a page from a plain list of rows.
 - Each `Page*.lua` file registers one page.
+- `Report.lua` is a page that is not in the menu. `ShowReport(title, lines)` shows text to read there, with a Back button.
 
 The window is built when it is first opened, and each page when it is first chosen. `Refresh` only redraws the page on screen.
 

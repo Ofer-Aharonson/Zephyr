@@ -173,6 +173,8 @@ read_globals = {
 	"IsModifiedClick",
 	"IsMounted",
 	"IsQuestCompletable",
+	"IsControlKeyDown",
+	"IsMetaKeyDown",
 	"IsShiftKeyDown",
 	"ITEM_QUALITY_COLORS",
 	"LootFrame",
@@ -217,7 +219,7 @@ read_globals = {
 -- The tests replace WoW globals with fakes and run on plain Lua 5.1.
 files["tests"] = {
 	std = "lua51",
-	globals = { "_G", "ZephyrProfilesDB", "BankFrame", "C_GossipInfo", "C_Item", "Enum", "ZephyrWindow", "ZephyrMinimapButton", "arg" },
+	globals = { "_G", "ZephyrProfilesDB", "BankFrame", "C_GossipInfo", "C_Item", "Enum", "ZephyrWindow", "ZephyrMinimapButton", "ZephyrTextPopup", "arg" },
 }
 
 exclude_files = { "docs" }

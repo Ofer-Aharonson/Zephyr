@@ -2,9 +2,12 @@ local _, ns = ...
 
 -- Experience, reputation, gold and dungeons.
 
-local function Open(command)
+-- owner is a module's table on ns, method the function on it that returns the lines.
+local function Report(title, owner, method)
 	return function()
-		ns.Modules:HandleCommand(command, "")
+		ns.Settings:ShowReport(title, function()
+			return ns[owner][method](ns[owner])
+		end)
 	end
 end
 
@@ -27,20 +30,20 @@ end
 ns.Layout:Page("progress", "Progress", {
 	{ header = "Experience" },
 	{ module = "xp" },
-	{ buttons = { { text = "Show XP rate", width = 130, onClick = Open("xp"), shown = When("xp") },
+	{ buttons = { { text = "Show XP rate", width = 130, onClick = Report("XP rate", "XP", "Lines"), shown = When("xp") },
 		{ text = "Reset XP rate", width = 130, onClick = function()
 			ns.XP:Reset()
 		end, shown = When("xp") } } },
 
 	{ header = "Reputation" },
 	{ module = "rep" },
-	{ buttons = { { text = "This session's reputation", width = 200, onClick = Open("rep"), shown = When("rep") } } },
+	{ buttons = { { text = "This session's reputation", width = 200, onClick = Report("Reputation", "Reputation", "ReportLines"), shown = When("rep") } } },
 
 	{ header = "Gold" },
 	{ module = "gold" },
-	{ buttons = { { text = "Gold on all characters", width = 180, onClick = Open("gold"), shown = When("gold") } } },
+	{ buttons = { { text = "Gold on all characters", width = 180, onClick = Report("Gold", "Gold", "ReportLines"), shown = When("gold") } } },
 	{ dropdown = { label = "Forget a character",
-		desc = "For characters you deleted. Zephyr asks first, then drops them from its totals.",
+		desc = "For characters you deleted. Takes their gold and items out of the totals.",
 		width = 200, empty = "Choose...",
 		emptyMenu = "No other characters", items = OtherCharacters,
 		get = function()
@@ -52,5 +55,5 @@ ns.Layout:Page("progress", "Progress", {
 
 	{ header = "Dungeons" },
 	{ module = "instances" },
-	{ buttons = { { text = "Instances and lockouts", width = 180, onClick = Open("instances"), shown = When("instances") } } },
+	{ buttons = { { text = "Instances and lockouts", width = 180, onClick = Report("Instances and lockouts", "Instances", "ReportLines"), shown = When("instances") } } },
 }, { section = "Settings" })

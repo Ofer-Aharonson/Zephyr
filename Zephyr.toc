@@ -58,10 +58,12 @@ Settings\Controls.lua
 Settings\Dropdown.lua
 Settings\Fields.lua
 Settings\Popup.lua
+Settings\TextPopup.lua
 Settings\Core.lua
 Settings\Window.lua
 Settings\Layout.lua
 Settings\PageGeneral.lua
+Settings\Report.lua
 Settings\PageFind.lua
 Settings\ItemSections.lua
 Settings\PageItems.lua

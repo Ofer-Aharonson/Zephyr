@@ -568,6 +568,9 @@ local function InstallBasics(world, G)
 	G.UnitIsAFK = function()
 		return world.afk
 	end
+	G.IsControlKeyDown = function()
+		return world.control or false
+	end
 	G.IsShiftKeyDown = function()
 		return world.shift
 	end

@@ -135,12 +135,9 @@ ns:RegisterModule({
 	default = true,
 	commands = {
 		gold = function()
-			local lines = Gold:ReportLines()
-			if ns.UI and ns.UI.TextPopup then
-				ns.UI.TextPopup("Gold", table.concat(lines, "\n"), { editable = false })
-			else
-				ns:PrintLines(lines)
-			end
+			ns.Settings:ShowReport("Gold", function()
+				return Gold:ReportLines()
+			end)
 		end,
 	},
 	summary = function()

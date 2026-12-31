@@ -68,7 +68,7 @@ local function BuildMenu()
 	menu.buttons = {}
 	local y = -8
 	local section
-	for _, page in ipairs(SettingsUI.pages) do
+	for _, page in ipairs(SettingsUI:MenuPages()) do
 		if page.section and page.section ~= section then
 			section = page.section
 			local heading = menu:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -137,13 +137,17 @@ function SettingsUI:Select(key, ...)
 	if not page or not window then
 		return
 	end
+	if page.hidden and not (current and current.hidden) then
+		page.from = current and current.key or self.pages[1].key
+	end
 	if current and current ~= page then
 		current.canvas:Hide()
 	end
 	current = page
+	local menuKey = page.hidden and page.from or key
 	for buttonKey, button in pairs(window.menu.buttons) do
-		button.active:SetShown(buttonKey == key)
-		ns.UI.Ink(button.label, buttonKey == key and "gold" or "ink")
+		button.active:SetShown(buttonKey == menuKey)
+		ns.UI.Ink(button.label, buttonKey == menuKey and "gold" or "ink")
 	end
 	if not page.canvas then
 		page.canvas = ns.UI.NewCanvas(window.content, page.top)
@@ -169,7 +173,14 @@ function SettingsUI:Open(key, ...)
 		window:Show()
 	end
 	window:Raise()
-	self:Select(key or (current and current.key) or self.pages[1].key, ...)
+	self:Select(key or (current and (current.from or current.key)) or self.pages[1].key, ...)
+end
+
+-- From a page that is not in the menu to the one it was opened from.
+function SettingsUI:Back()
+	if current and current.from then
+		self:Select(current.from)
+	end
 end
 
 function SettingsUI:Hide()

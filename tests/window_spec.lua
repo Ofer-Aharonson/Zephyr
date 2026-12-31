@@ -245,4 +245,89 @@ return function(T, World)
 		end
 		T.eq(w.ns:CurrentProfile(), "Imported 2", "second one")
 	end)
+
+	T.test("a report opens inside the window and goes back", function()
+		local w = Setup()
+		w.ns.Settings:Open("general")
+		w.ns.Settings:ShowReport("Loot log", function()
+			return { "one", "two" }
+		end)
+		local report = Canvas(w, "report")
+		T.ok(report:IsShown(), "report is on screen")
+		T.no(Canvas(w, "general"):IsShown(), "in place of the page")
+		T.eq(report.text:GetText(), "one\ntwo", "lines")
+		T.eq(ZephyrTextPopup, nil, "no text box")
+		report.back:Click()
+		T.ok(Canvas(w, "general"):IsShown(), "back")
+	end)
+
+	T.test("a report opened by command still has a way back", function()
+		local w = Setup()
+		w:slash("gold")
+		local report = Canvas(w, "report")
+		T.ok(report.text:GetText():find("Gold on your characters"), "gold report")
+		w.ns.Settings:Hide()
+		w.ns.Settings:Toggle()
+		T.no(report:IsShown(), "reopening does not bring an old report back")
+		T.ok(Canvas(w, "general"):IsShown(), "home")
+	end)
+
+	T.test("the copy box keeps its text and closes after Ctrl+C", function()
+		local w = Setup()
+		w.ns.UI.CopyPopup("Copy link", "https://example.com")
+		local edit = ZephyrTextPopup.edit
+		edit:SetText("oops")
+		edit.scripts.OnTextChanged(edit, true)
+		T.eq(edit:GetText(), "https://example.com", "typing does not change it")
+		w.control = true
+		edit.scripts.OnKeyDown(edit, "C")
+		w:advance(1)
+		T.no(ZephyrTextPopup:IsShown(), "closed")
+	end)
+
+	T.test("the paste box hands over what was pasted", function()
+		local w = Setup()
+		local got
+		w.ns.UI.CopyPopup("Copy link", "old")
+		w.ns.UI.PastePopup("Import profile", "Import", function(text)
+			got = text
+		end)
+		T.eq(ZephyrTextPopup.edit:GetText(), "", "starts empty")
+		ZephyrTextPopup.edit:SetText("pasted")
+		ZephyrTextPopup.accept:Click()
+		T.eq(got, "pasted", "text")
+		T.no(ZephyrTextPopup:IsShown(), "closed")
+	end)
+
+	T.test("copied text keeps coin units and drops color codes", function()
+		local w = Setup()
+		local coins = "12|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 34|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t"
+		T.eq(w.ns.UI.PlainText(coins), "12g 34s", "coins")
+		T.eq(w.ns.UI.PlainText("|cff1eff00|Hitem:1|h[Sword]|h|r"), "[Sword]", "hex color")
+		T.eq(w.ns.UI.PlainText("|cnIQ2:|Hitem:1|h[Sword]|h|r"), "[Sword]", "named color")
+	end)
+
+	T.test("every report button opens its report", function()
+		local w = Setup()
+		local reports = {
+			general = { "This session", "What Zephyr did", "Loot log" },
+			vendors = { "Preview what would be sold", "Mail on all characters" },
+			progress = { "Show XP rate", "This session's reputation", "Gold on all characters", "Instances and lockouts" },
+		}
+		for key, names in pairs(reports) do
+			for _, name in ipairs(names) do
+				w.ns.Settings:Open(key)
+				local before = #w.chat
+				for _, frame in ipairs(w.frames) do
+					if frame.text == name and frame.scripts.OnClick then
+						frame:Click()
+						break
+					end
+				end
+				T.ok(Canvas(w, "report") and Canvas(w, "report"):IsShown(), name)
+				T.ok(#Canvas(w, "report").text:GetText() > 0, name .. " has text")
+				T.eq(#w.chat, before, name .. " prints nothing")
+			end
+		end
+	end)
 end
