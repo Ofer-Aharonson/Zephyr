@@ -17,8 +17,14 @@ local MAX_COUNT = 9999
 local FIELD = { keep = "neverSell", sell = "alwaysSell" }
 local EXCLUDES = { keep = { "sell" }, restock = { "sell" }, sell = { "keep", "restock" } }
 
--- itemID -> the amount a Restock item had when it was taken off, so a wrong click can be undone.
-local lastCount = {}
+-- profile table -> itemID -> the amount a Restock item had when it was taken off, so a wrong
+-- click can be undone. Per profile, because the amount gets bought; a reset makes a new table.
+local lastCounts = setmetatable({}, { __mode = "k" })
+
+local function LastCount()
+	lastCounts[ns.db] = lastCounts[ns.db] or {}
+	return lastCounts[ns.db]
+end
 
 -- Item class ids, from Enum.ItemClass, grouped the way a player thinks of them.
 local KIND_BY_CLASS = {
@@ -56,12 +62,13 @@ end
 -- How many to restock when no amount is given: what it was set to before, or what is in this
 -- character's bags. Never what the bank or other characters hold, because this gets bought.
 function ItemLists:SuggestedCount(itemID)
-	return lastCount[itemID] or self:BagCounts()[itemID] or 1
+	return LastCount()[itemID] or self:BagCounts()[itemID] or 1
 end
 
 local function TakeOff(mode, itemID)
 	if mode == "restock" then
-		lastCount[itemID] = ns:RestockCount(itemID) or lastCount[itemID]
+		local last = LastCount()
+		last[itemID] = ns:RestockCount(itemID) or last[itemID]
 		ns:SetRestock(itemID, nil)
 	else
 		ns.db.vendor[FIELD[mode]][itemID] = nil
