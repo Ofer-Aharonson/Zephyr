@@ -61,7 +61,7 @@ local function Build(canvas)
 	body:SetJustifyH("LEFT")
 	body:SetJustifyV("TOP")
 	body:SetWordWrap(true)
-	body:SetText("Zephyr takes the obvious click and leaves the real choices up.\n\nFull changelog and the latest version: curseforge.com/wow/addons/zephyr")
+	body:SetText("Full changelog and the latest version: curseforge.com/wow/addons/zephyr")
 	ns.UI.Ink(body, "ink")
 	canvas.aboutBody = body
 	canvas.aboutY = y

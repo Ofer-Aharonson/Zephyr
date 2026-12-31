@@ -56,7 +56,7 @@ local function FindBox(inner, y)
 end
 
 ns.Layout:Page("general", "Zephyr", {
-	{ note = "Zephyr takes the obvious click and leaves the real choices to you. Hold Shift to stop it for one window. The pages below are grouped by what you are doing: questing, vendors, bags, progress, chat.", height = 44 },
+	{ note = "Hold Shift to make Zephyr skip a window. The pages below are grouped by what you are doing: questing, vendors, bags, progress, chat.", height = 44 },
 	{ header = "Right now" },
 	{ text = RightNow, height = 96 },
 	{ buttons = {
