@@ -39,7 +39,9 @@ ns.Layout:Page("progress", "Progress", {
 	{ header = "Gold" },
 	{ module = "gold" },
 	{ buttons = { { text = "Gold on all characters", width = 180, onClick = Open("gold"), shown = When("gold") } } },
-	{ dropdown = { label = "Forget a character", width = 200, empty = "Choose...",
+	{ dropdown = { label = "Forget a character",
+		desc = "For characters you deleted. Zephyr asks first, then drops them from its totals.",
+		width = 200, empty = "Choose...",
 		emptyMenu = "No other characters", items = OtherCharacters,
 		get = function()
 			return nil
@@ -47,9 +49,8 @@ ns.Layout:Page("progress", "Progress", {
 		set = function(key)
 			ns.Characters:ConfirmForget(key)
 		end } },
-	{ note = "For characters you deleted. Zephyr asks first, then drops their gold, bags, bank and mail from its totals.", height = 30 },
 
 	{ header = "Dungeons" },
 	{ module = "instances" },
 	{ buttons = { { text = "Instances and lockouts", width = 180, onClick = Open("instances"), shown = When("instances") } } },
-})
+}, { section = "Settings" })

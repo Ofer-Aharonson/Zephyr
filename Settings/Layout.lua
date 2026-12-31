@@ -7,8 +7,9 @@ local _, ns = ...
 --   { text = function() return "live text" end, height = 60 }
 --   { check = { name, desc, never, get, set, indent, enabled } }
 --   { module = "key" }      -- module switch, its options indented and greyed while it is off
---   { number = { label, suffix, min, max, letters, get, set } }
---   { dropdown = { label, width, items, get, set } }
+--   { dropdown = { label, desc, width, items, get, set, empty, emptyMenu } }
+--   { choices = { label, desc, items, get, set } }          -- a few options, all in view
+--   { slider = { label, desc, min, max, step, get, set, format } }
 --   { buttons = { { text, width, onClick, shown }, ... } }
 --   { custom = function(inner, y) return height, rowWithSync end }
 
@@ -16,7 +17,7 @@ local Layout = {}
 ns.Layout = Layout
 
 local SUB_INDENT = 26
-local LABEL_WIDTH = 140
+local CONTROL_WIDTH = 170
 
 local function ModuleRows(key)
 	local module = ns.Modules and ns.Modules.byKey[key]
@@ -69,26 +70,53 @@ local function TextBlock(inner, y, height, role)
 	return text
 end
 
-local function Dropdown(inner, y, spec)
-	local label = inner:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-	label:SetPoint("TOPLEFT", 10, y - 4)
-	label:SetWidth(LABEL_WIDTH)
-	label:SetJustifyH("LEFT")
+-- Saves a choice, then lets every feature and the page catch up.
+local function Saving(spec)
+	return setmetatable({ set = function(value)
+		spec.set(value)
+		ns:OnOptionsChanged()
+	end }, { __index = spec })
+end
+
+-- Name and explanation on the left, the control on the right.
+local function SettingRow(inner, y, item)
+	local spec = Saving(item.dropdown or item.choices or item.slider)
+	local row = CreateFrame("Frame", nil, inner)
+	row:SetPoint("TOPLEFT", 0, y)
+	row:SetPoint("RIGHT", inner, "RIGHT", -8, 0)
+
+	local control
+	local right = 2
+	if item.dropdown then
+		control = ns.UI.Dropdown(row, spec.width or CONTROL_WIDTH, spec)
+		control:SetPoint("RIGHT", -2, 0)
+	elseif item.choices then
+		control = ns.UI.Choices(row, spec)
+		control:SetPoint("RIGHT", -2, 0)
+	else
+		control = ns.UI.Slider(row, 210, spec)
+		-- Room for the value shown beside the slider.
+		right = 56
+		control:SetPoint("RIGHT", -right, 0)
+	end
+
+	local height = 32
+	local label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	if spec.desc then
+		label:SetPoint("TOPLEFT", 10, -6)
+		local desc = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+		desc:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -2)
+		desc:SetJustifyH("LEFT")
+		desc:SetText(spec.desc)
+		ns.UI.Ink(desc, "soft")
+		height = 32 + ns.UI.WrapHeight(desc, inner:GetWidth() - control:GetWidth() - right - 30)
+	else
+		label:SetPoint("LEFT", 10, 0)
+	end
 	label:SetText(spec.label)
 	ns.UI.Ink(label, "ink")
-	local drop = ns.UI.Dropdown(inner, spec.width or 170, {
-		items = spec.items,
-		empty = spec.empty or "",
-		emptyMenu = spec.emptyMenu,
-		onSelect = function(key)
-			spec.set(key)
-			ns:OnOptionsChanged()
-		end,
-	})
-	drop:SetPoint("TOPLEFT", inner, "TOPLEFT", LABEL_WIDTH + 18, y)
-	return { Sync = function()
-		drop:SetValue(spec.get())
-	end }
+	row:SetHeight(height)
+	return height, control
 end
 
 local function Buttons(inner, y, list)
@@ -154,16 +182,13 @@ function Layout:Build(canvas, items)
 				rows[#rows + 1] = row
 				y = y - height
 			end
-		elseif item.number then
-			local height, row = ns.UI.NumberRow(inner, item.number, y)
+		elseif item.dropdown or item.choices or item.slider then
+			local height, row = SettingRow(inner, y, item)
 			rows[#rows + 1] = row
 			y = y - height
-		elseif item.dropdown then
-			rows[#rows + 1] = Dropdown(inner, y, item.dropdown)
-			y = y - 30
 		elseif item.buttons then
-			rows[#rows + 1] = Buttons(inner, y, item.buttons)
-			y = y - 30
+			rows[#rows + 1] = Buttons(inner, y - 5, item.buttons)
+			y = y - 35
 		elseif item.custom then
 			local height, row = item.custom(inner, y)
 			if row then

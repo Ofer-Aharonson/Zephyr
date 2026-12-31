@@ -15,6 +15,7 @@ local SPECS = {
 	"bank",
 	"altmail",
 	"find",
+	"window",
 }
 
 local World = dofile(root .. "tests/wow.lua")

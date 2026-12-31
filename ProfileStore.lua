@@ -202,6 +202,17 @@ function ns:ProfileNames()
 	return names
 end
 
+-- base, or "base 2", "base 3" when that name is taken.
+function ns:FreeProfileName(base)
+	local profiles = ProfileStore().profiles
+	local name, number = base, 1
+	while profiles[name] do
+		number = number + 1
+		name = base .. " " .. number
+	end
+	return name
+end
+
 local function ApplyProfile()
 	BindProfile()
 	ns:OnOptionsChanged()

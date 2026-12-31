@@ -1,7 +1,9 @@
--- The item search and its window.
+-- The item search and its page in the Zephyr window.
 
 return function(T, World)
 	local CLOTH, SWORD, SILK = 500, 501, 502
+
+	local world
 
 	local function Setup()
 		local w = World.new({ saved = { profiles = {}, profileKeys = {}, global = { chars = {
@@ -12,12 +14,17 @@ return function(T, World)
 		w.items[SWORD] = { name = "Iron Sword" }
 		w.items[SILK] = { name = "Silk Cloth" }
 		w:login()
+		world = w
 		return w
+	end
+
+	local function Page()
+		return world.ns.Settings:GetPage("find").canvas
 	end
 
 	local function Visible()
 		local names = {}
-		for _, row in ipairs(ZephyrFindWindow.rows) do
+		for _, row in ipairs(Page().rows) do
 			if row:IsShown() then
 				names[#names + 1] = row.name:GetText()
 			end
@@ -43,7 +50,7 @@ return function(T, World)
 	T.test("/zephyr find opens the window with the search filled in", function()
 		local w = Setup()
 		w:slash("find sword")
-		T.ok(ZephyrFindWindow:IsShown(), "open")
+		T.ok(ZephyrWindow:IsShown(), "open")
 		T.eq(Visible(), "Iron Sword", "rows")
 		w:slash("find")
 		T.eq(Visible(), "Iron Sword,Linen Cloth,Silk Cloth", "everything")
@@ -53,14 +60,14 @@ return function(T, World)
 		local w = Setup()
 		w:slash("bank")
 		T.eq(Visible(), "Linen Cloth,Silk Cloth", "rows")
-		T.ok(ZephyrFindWindow.status:GetText():find("Banks last seen: Bo", 1, true), "dates")
+		T.ok(Page().status:GetText():find("Banks last seen: Bo", 1, true), "dates")
 	end)
 
 	T.test("an empty result says what to do", function()
 		local w = Setup()
 		w:slash("find zzz")
 		T.eq(Visible(), "", "no rows")
-		T.ok(ZephyrFindWindow.empty:GetText():find("Nothing called \"zzz\"", 1, true), "message")
+		T.ok(Page().empty:GetText():find("Nothing called \"zzz\"", 1, true), "message")
 	end)
 
 	T.test("says names are loading instead of claiming an item does not exist", function()
@@ -72,10 +79,10 @@ return function(T, World)
 		local char = ZephyrProfilesDB.global.chars["Bo - PvE"]
 		char.bags[777] = 1
 		w:slash("find rare")
-		T.eq(ZephyrFindWindow.empty:GetText(), "Loading item names...", "while loading")
+		T.eq(Page().empty:GetText(), "Loading item names...", "while loading")
 		w:fire("GET_ITEM_INFO_RECEIVED", 777, false)
 		w:advance(5)
-		T.ok(ZephyrFindWindow.empty:GetText():find("Nothing called", 1, true), "once the game gave up")
+		T.ok(Page().empty:GetText():find("Nothing called", 1, true), "once the game gave up")
 		T.eq(requests, 1, "asked once")
 		char.bags[888] = 1
 		w:slash("find rare")
@@ -88,9 +95,9 @@ return function(T, World)
 	T.test("one Escape in the search box closes the window", function()
 		local w = Setup()
 		w:slash("find")
-		local box = ZephyrFindWindow.search
+		local box = Page().search
 		box:GetScript("OnEscapePressed")(box)
-		T.no(ZephyrFindWindow:IsShown(), "closed")
+		T.no(ZephyrWindow:IsShown(), "closed")
 	end)
 
 	T.test("special characters in a search are plain text", function()

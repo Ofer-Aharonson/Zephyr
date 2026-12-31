@@ -20,6 +20,6 @@ function Welcome:Start()
 	-- Wait for the login chat spam to pass so the line is seen.
 	C_Timer.After(DELAY, function()
 		ns:Print("is on: it loots, sells junk, repairs, opens mail and turns in finished quests. "
-			.. "Hold Shift to pause it for one window. Type /zephyr for the switches.")
+			.. "Hold Shift to pause it for one window. Type /zephyr or click the minimap button to change things.")
 	end)
 end

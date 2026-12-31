@@ -83,7 +83,7 @@ end
 
 function BankRestock:Run()
 	if #ns:RestockList() == 0 then
-		ns:Print("Your Restock list is empty. Add items on the Restock page in the settings.")
+		ns:Print("Your Restock list is empty. Type /zephyr and add some under My items.")
 		return
 	end
 	local queue, short = self:Plan()

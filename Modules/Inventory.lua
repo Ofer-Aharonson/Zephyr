@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Remembers what every character carries and keeps in the bank, so tooltips can say
--- "Bank 40, Mage 14" and the search window (Modules/FindWindow.lua) works from anywhere.
+-- "Bank 40, Mage 14" and the Find an item page (Settings/PageFind.lua) works from anywhere.
 -- Mailbox contents come from Modules/AltMail.lua.
 
 local Inventory = {}
@@ -231,10 +231,10 @@ ns:RegisterModule({
 	default = true,
 	commands = {
 		bank = function(rest)
-			ns.FindWindow:Open(rest, true)
+			ns.Settings:Open("find", rest, true)
 		end,
 		find = function(rest)
-			ns.FindWindow:Open(rest, false)
+			ns.Settings:Open("find", rest, false)
 		end,
 	},
 	start = function()

@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Optional modules. Each one registers here, can be switched off on the Modules settings page
+-- Optional modules. Each one registers here, can be switched off in the Zephyr window
 -- (or with /zephyr module <key>), and checks ns:ModuleOn(key) before doing anything.
 -- Account-wide data (alts, gold, instance entries) lives in ZephyrProfilesDB.global.
 

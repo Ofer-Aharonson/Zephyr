@@ -53,15 +53,15 @@ By hand: copy the `Zephyr` folder into `Interface\AddOns` inside your Forever cl
 
 ## Settings
 
-**Options → AddOns → Zephyr**, or `/zephyr settings`. The pages are sorted by what you're doing: questing, vendors and mail, bags and bank, and so on. Hover an option and it tells you what it does and what it never does.
+Click the minimap button, or type `/zephyr`. The pages are sorted by what you're doing: questing, vendors and mail, bags and bank, and so on. Hover an option and it tells you what it does and what it never does.
 
-On the **Keep and sell lists** page, left-click a bag icon to keep the item and right-click to sell it, or drop an item on the page.
+On the **My items** page, pick Keep, Sell or Restock and click items in your bags or bank to put them on that list. Click again to take them off.
 
 Those lists and the Restock list are per character. A new character gets its own profile. One that was already on the shared `Default` profile stays there until you pick another on the **Profiles** page, which can also copy a profile from another character.
 
 ## Commands
 
-`/zephyr` on its own opens a small panel with the main switches.
+`/zephyr` on its own opens and closes the Zephyr window.
 
 ```
 /zephyr help

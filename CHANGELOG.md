@@ -1,4 +1,30 @@
-# Zephyr Changelog - 1.5.0 - Release
+# Zephyr Changelog - 1.6.0 - Release
+
+Zephyr has its own window now.
+
+## New
+
+- **A window.** Type `/zephyr` or click the new **minimap button**. Everything is in there, with a menu on the side. The page in the game's options is just a button that opens it.
+- **My items** page: pick Keep, Sell or Restock, then click the items in your bags or bank. The colored edge shows which list something is on.
+- Restock amounts have plus and minus buttons, and a dropdown for people who want 200 arrows and not 200 clicks.
+- **Find an item** is a page in the window too. `/zephyr find` and `/zephyr bank` go straight to it.
+- You can hide the minimap button on the Home page.
+
+## Changed
+
+- Sell limit, gold floor, repair level and mark size are things you pick now. If you had an odd number like 7 gold, it stays.
+- The few boxes you still type in are light with dark text. They were dark with dark-ish text, and you mostly had to believe in what you typed.
+- Putting an item on the Sell list takes it off Restock, and the other way around. Zephyr never bought those back anyway, it just didn't mention it.
+- The small panel that `/zephyr` used to open is gone. Its switches are on the Home page.
+
+## Fixed
+
+- The old box for adding items only understood item links and ID numbers. If you typed a name it did nothing and didn't say so. The box is gone.
+- A profile with a % in its name could break the question Zephyr asks before copying or deleting it.
+
+Restart the game after updating. `/reload` doesn't pick up new files.
+
+# 1.5.0 - Release
 
 The "which alt has my cloth" update.
 

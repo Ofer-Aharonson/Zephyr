@@ -39,4 +39,4 @@ ns.Layout:Page("questing", "Questing", {
 		"Hold Shift to leave a talking head up. Off for a new character.", "cinematic", "enabled"),
 	Check("Dismount and stand", "Stands or dismounts when the game refuses an action.",
 		"Welcoming Campfire keeps you seated.", "stand", "enabled"),
-})
+}, { section = "Settings" })
