@@ -1,29 +1,29 @@
 # 1.6.0 - Release
 
-The "what did I just type" update.
+Zephyr has its own window now.
 
 ## New
 
-- **A window.** Type `/zephyr` or click the new **minimap button**. Everything is in there, with a menu on the side. The page in the game's options is just a button that opens it.
-- **My items** page: pick Keep, Sell or Restock, then click the items in your bags or bank. The colored edge shows which list something is on.
-- Restock amounts have plus and minus buttons, and a dropdown for people who want 200 arrows and not 200 clicks.
-- **Find an item** is a page in the window too. `/zephyr find` and `/zephyr bank` go straight to it.
-- You can hide the minimap button on the Home page.
+- **Zephyr window** with a side menu. Open it with `/zephyr` or the **minimap button**. The minimap button can be turned off on the Home page.
+- **My items** page for the Keep, Sell and Restock lists. You click items from your bags or bank to add or remove them.
+- **Restock amounts** are set with plus and minus buttons or a dropdown.
 
 ## Changed
 
-- Sell limit, gold floor, repair level and mark size are things you pick now. If you had an odd number like 7 gold, it stays.
-- The few boxes you still type in are light with dark text. They were dark with dark-ish text, and you mostly had to believe in what you typed.
-- Putting an item on the Sell list takes it off Restock, and the other way around. Zephyr never bought those back anyway, it just didn't mention it.
-- Reports like the loot log open inside the window, with a Back button. They used to open a floating text box with everything selected, which also took your keyboard, or just print to chat behind the window. If you want to copy one, there's a button for that.
-- The small panel that `/zephyr` used to open is gone. Its switches are on the Home page.
+- The settings moved out of the game's options. That page only has a button that opens the window.
+- `/zephyr find` and `/zephyr bank` open a page in the window. They had a separate window before, for one whole version.
+- Sell limit, gold floor, repair level and mark size are picked from a list. If you had typed another number, it stays.
+- The text boxes that are left are light with dark text. The old ones were dark on dark and you couldn't read what you typed.
+- Reports like the loot log open in the window. Some used to open a text box that took over your keyboard, and the rest went to chat.
+- An item can't be on Sell and Restock at the same time. Zephyr never bought those back, but it didn't tell you.
+- The small panel that `/zephyr` opened is gone. Its switches are on the Home page.
 
 ## Fixed
 
-- The old box for adding items only understood item links and ID numbers. If you typed a name it did nothing and didn't say so. The box is gone.
-- A profile with a % in its name could break the question Zephyr asks before copying or deleting it.
+- Typing an item's name in the old add box did nothing. It only took links and ID numbers, and didn't say so.
+- A profile with a % in its name could break the question before copying or deleting it.
 
-Restart the game after updating. `/reload` doesn't pick up new files.
+Restart the game after updating. `/reload` doesn't load the new files.
 
 # 1.5.0 - Release
 
