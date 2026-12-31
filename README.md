@@ -2,15 +2,15 @@
 
 I got tired of clicking Train 30 times, waiting on the loot window, and selling greys one at a time, so I made an addon that does those clicks for me. It's for World of Warcraft: Forever, and it's tested on the live client (`Interface 16001`).
 
-It only does the boring clicks. Anything where you'd actually stop and think stays on screen. Hold **Shift** to make it skip a window.
+Hold **Shift** to make it skip a window.
 
 ## What it does
 
 Most of this is on from the start. You can switch off anything except the Train all button, which does nothing until you click it.
 
-- **Loot:** takes coin, quest items, and whatever fits in your bags. Locked rolls stay up.
-- **Quests:** turns in finished ones, and takes the reward if there's only one. New quests, shared quests, and turn-ins that want gold or trade goods wait for you.
-- **NPCs with one option:** clicks it if it's a vendor, trainer, banker, innkeeper or hearth binder. Story dialogue and flight masters are left alone.
+- **Loot:** takes coin, quest items, and whatever fits in your bags.
+- **Quests:** turns in finished ones, and takes the reward if there's only one. Turn-ins that want gold or trade goods wait for you.
+- **NPCs with one option:** clicks it if it's a vendor, trainer, banker, innkeeper or hearth binder. Story dialogue is left alone.
 - **Selling:** greys go, except what's on your Keep list. Items on your Sell list go too, and get a coin on them in your bags so it's not a surprise.
 - **Repair and restock:** repairs first, with your own gold. Then it buys what you're short of on your Restock list, down to your gold floor if you set one.
 - **Mail:** takes gold and attachments. COD mail stays where it is.
@@ -37,6 +37,8 @@ Most of this is on from the start. You can switch off anything except the Train 
 
 ## What it won't do
 
+- Accept new or shared quests
+- Roll on group loot
 - Release your spirit
 - Accept resurrections, summons, duels, trades or party invites
 - Pick a flight path or a quest reward

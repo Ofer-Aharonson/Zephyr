@@ -2,7 +2,7 @@
 
 I got tired of clicking Train 30 times, waiting on the loot window, and selling greys one at a time, so I made Zephyr do those clicks for me.
 
-It only does the boring ones. Anything where you'd actually stop and think stays on screen. Hold <span style="color:#2ecc71">**Shift**</span> to make it skip a window.
+Hold <span style="color:#2ecc71">**Shift**</span> to make it skip a window.
 
 ---
 
@@ -10,10 +10,8 @@ It only does the boring ones. Anything where you'd actually stop and think stays
 
 *   Turns in finished quests. If there's only one reward, it takes it.
 *   Quests that cost gold or eat your cloth, ore or herbs wait for you. It used to just hand the cloth over.
-*   New quests wait too. Read them or don't, but you're the one clicking Accept.
 *   Clicks the option when an NPC has only one: vendor, trainer, banker, innkeeper or hearth binder. Story dialogue is left alone.
-*   Flight masters are left alone too. I can't guess where you're going.
-*   Loots coin, quest items, and whatever fits in your bags. Group rolls work as normal.
+*   Loots coin, quest items, and whatever fits in your bags.
 *   Sells grey items at vendors, except anything on your Keep list. Bag tooltips show what's going to be sold and for how much.
 *   Repairs your gear with your own gold, then buys whatever you're short of on your Restock list. You can set a gold floor so it stops before you're broke.
 *   Takes gold and attachments from your mail. COD mail is skipped, for obvious reasons.
@@ -46,6 +44,8 @@ You can turn off any of these.
 
 ## <span style="color:#f1c40f">What it won't do</span>
 
+*   Accept new quests.
+*   Roll on group loot.
 *   Release your spirit.
 *   Accept resurrections, summons, duels, trades or party invites.
 *   Pick a flight path or a quest reward.
@@ -73,7 +73,7 @@ Options → AddOns → Zephyr, or `/zephyr settings`. The pages are sorted by wh
 
 ## <span style="color:#f1c40f">Links</span>
 
-*   🐞 [**Report a bug**](https://github.com/Ofer-Aharonson/Zephyr/issues/new?template=bug_report.md) - type `/zephyr status` in game and paste what it says.
-*   💡 [**Suggest a feature**](https://github.com/Ofer-Aharonson/Zephyr/issues/new?template=feature_request.md)
-*   📜 [**Changelog**](https://github.com/Ofer-Aharonson/Zephyr/blob/master/CHANGELOG.md)
-*   💻 [**Source code**](https://github.com/Ofer-Aharonson/Zephyr) - MIT licensed.
+*   [**Report a bug**](https://github.com/Ofer-Aharonson/Zephyr/issues/new?template=bug_report.md) - type `/zephyr status` in game and paste what it says.
+*   [**Suggest a feature**](https://github.com/Ofer-Aharonson/Zephyr/issues/new?template=feature_request.md)
+*   [**Changelog**](https://github.com/Ofer-Aharonson/Zephyr/blob/master/CHANGELOG.md)
+*   [**Source code**](https://github.com/Ofer-Aharonson/Zephyr) - MIT licensed.
